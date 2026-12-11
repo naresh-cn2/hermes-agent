@@ -5,7 +5,7 @@ import { getStatus, type ProfileScope, profileScopeKey } from '@/hermes'
 import { $activeConnectionId } from '@/store/connections'
 import type { StatusResponse } from '@/types/hermes'
 
-/** What the machine running Hermes can do, as its `/api/status` advertises. A cloud agent keeps its
+/** What the machine running OPEN-VERSE can do, as its `/api/status` advertises. A cloud agent keeps its
  *  settings in remote configuration and has no user browser, so the settings that need either are
  *  shown disabled there, with the reason, instead of failing after the user acts. */
 export interface HostSupport {
@@ -78,7 +78,7 @@ export function useHostScopedQuery<T>(
  *  surface whose control starts work (Back up, the Transfer sign-in) holds it until the answer. */
 export function useHostSupport(profile?: ProfileScope): HostSupport & { pending: boolean } {
   const { data, isPending } = useHostScopedQuery('host-support', profile, getStatus, {
-    // The fix for a disabled control happens outside Hermes (open the browser once, install one),
+    // The fix for a disabled control happens outside OPEN-VERSE (open the browser once, install one),
     // so coming back to the window always asks again, fresh or not; the app default never does.
     refetchOnWindowFocus: 'always',
     staleTime: 60_000

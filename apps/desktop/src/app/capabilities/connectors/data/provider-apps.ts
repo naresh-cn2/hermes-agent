@@ -51,7 +51,7 @@ export function providerAccountLabel(provider: OAuthProvider | undefined): strin
   return provider?.status?.email?.trim() || undefined
 }
 
-/** Hermes can clear this login from here: not a CLI-owned login, not an env key, not the default profile's. */
+/** OPEN-VERSE can clear this login from here: not a CLI-owned login, not an env key, not the default profile's. */
 export function providerCanDisconnect(provider: OAuthProvider | undefined): boolean {
   if (!provider?.status?.logged_in) {
     return false

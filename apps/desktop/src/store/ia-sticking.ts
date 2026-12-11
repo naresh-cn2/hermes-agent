@@ -1,6 +1,6 @@
 /**
- * What makes Hermes stick, as closed IA counters (`ia.sticking.*`): the first routine saved (counted by
- * the Routines sheet, which knows its list was empty) and the first skill Hermes saved.
+ * What makes OPEN-VERSE stick, as closed IA counters (`ia.sticking.*`): the first routine saved (counted by
+ * the Routines sheet, which knows its list was empty) and the first skill OPEN-VERSE saved.
  *
  * "First" is read from the backend's own list, never from a latch of this module's: a skill is the
  * first when the agent-made skills are now no more than the ones this call created. The list is read only
@@ -46,7 +46,7 @@ interface SkillTally {
 
 const openTallies = new Map<string, SkillTally>()
 
-/** A live `skill_manage` finished: count Hermes' first saved skill. */
+/** A live `skill_manage` finished: count OPEN-VERSE' first saved skill. */
 export function noteSkillManageComplete(args: unknown, result: unknown): Promise<void> {
   const created = createdSkillCount(args, result)
 

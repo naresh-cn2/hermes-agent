@@ -147,7 +147,7 @@ function routeScopedChangeNotice(
 }
 
 function onSkinChanged(event: GatewayEvent, payload: unknown, fromActiveSource: () => boolean): void {
-  // A runtime skin switch (Hermes activating an authored skin, or `/skin`
+  // A runtime skin switch (OPEN-VERSE activating an authored skin, or `/skin`
   // on another surface). On multiplexed host-scoped sockets the wire payload
   // stamps its owning `profile`: a background profile's skin is kept for that
   // profile without repainting, or replacing the skins of, the active one.

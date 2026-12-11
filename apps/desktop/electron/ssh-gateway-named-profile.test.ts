@@ -110,7 +110,7 @@ describe('a named profile on an attached SSH host', () => {
     const descriptor = await ensureFor('solo')
 
     await expect(nativeGatewayHttpHeaders(descriptor, `${descriptor.baseUrl}/api/sessions?profile=solo`)).resolves.toMatchObject({
-      'X-Hermes-Gateway-Ticket': 'tk-native-http@solo'
+      'X-OPEN-VERSE-Gateway-Ticket': 'tk-native-http@solo'
     })
   })
 })

@@ -25,7 +25,7 @@ const PREVIEW = {
   stateName: 'In Progress',
   stateType: 'started',
   teamKey: 'HADESK',
-  teamName: 'Hermes Desktop',
+  teamName: 'OPEN-VERSE Desktop',
   title: 'Linear issue link previews',
   updatedAt: '2026-12-05T08:00:44Z',
   url: 'https://linear.app/hermes/issue/HADESK-455/linear-issue-link-previews',
@@ -39,7 +39,7 @@ describe('parseLinearIssueUrl', () => {
     ['https://linear.app/hermes/issue/HADESK-455/linear-issue-link-previews', 'linear-issue-link-previews', ''],
     ['https://linear.app/hermes/issue/HADESK-455/link-previews#comment-3f2a9c1e', 'link-previews', 'comment-3f2a9c1e'],
     ['https://linear.app/hermes/issue/HADESK-455?view=board', '', ''],
-    ['https://linear.app/Hermes/issue/hadesk-455', '', ''],
+    ['https://linear.app/OPEN-VERSE/issue/hadesk-455', '', ''],
     ['http://www.linear.app/hermes/issue/HADESK-455', '', '']
   ])('parses %s', (href, slug, fragment) => {
     expect(parseLinearIssueUrl(href)).toEqual({ fragment, identifier: 'HADESK-455', slug, workspace: 'hermes' })
@@ -75,7 +75,7 @@ describe('isRestatedLinearIssueLabel', () => {
     '',
     'https://linear.app/hermes/issue/HADESK-455',
     'https://linear.app/hermes/issue/HADESK-455/link-previews#comment-1',
-    'linear.app/Hermes/issue/hadesk-455',
+    'linear.app/OPEN-VERSE/issue/hadesk-455',
     'HADESK-455',
     'hadesk-455'
   ])('shortens %j', label => {
@@ -120,7 +120,7 @@ describe('loadLinearIssuePreview', () => {
     api.mockReturnValueOnce(answer.promise)
 
     const a = loadLinearIssuePreview(ref)
-    const b = loadLinearIssuePreview({ identifier: 'hadesk-455', workspace: 'Hermes' })
+    const b = loadLinearIssuePreview({ identifier: 'hadesk-455', workspace: 'OPEN-VERSE' })
 
     answer.resolve(PREVIEW)
     expect(await a).toEqual({ data: PREVIEW, status: 'ready' })
@@ -307,6 +307,6 @@ describe('loadLinearIssuePreview', () => {
   })
 
   it('keys workspace case-insensitively and identifier upper-cased', () => {
-    expect(linearIssueKey({ identifier: 'hadesk-1', workspace: 'Hermes' })).toBe('hermes/HADESK-1')
+    expect(linearIssueKey({ identifier: 'hadesk-1', workspace: 'OPEN-VERSE' })).toBe('hermes/HADESK-1')
   })
 })

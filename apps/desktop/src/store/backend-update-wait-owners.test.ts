@@ -351,7 +351,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
     }
   })
 
-  it('Update Everything awaits an in-flight remote backend update even after focusing a Hermes Cloud connection', async () => {
+  it('Update Everything awaits an in-flight remote backend update even after focusing a OPEN-VERSE Cloud connection', async () => {
     const updateAll = vi.fn().mockResolvedValue({ results: [] })
     const prevDesktop = window.hermesDesktop
     const prevRegistry = $connectionsRegistry.get()
@@ -411,7 +411,7 @@ describe('backend update wait multi-owner & dialog scoping (HADESK-425)', () => 
       const runA = applyBackendUpdate()
       await vi.advanceTimersByTimeAsync(1500)
 
-      // Switch foreground to the Hermes Cloud connection while Machine A is still waiting.
+      // Switch foreground to the OPEN-VERSE Cloud connection while Machine A is still waiting.
       $connectionsRegistry.set({
         activeId: 'conn-cloud',
         connections: [

@@ -105,7 +105,7 @@ it('draws Status, Troubleshooting and Logs in that order, logs collapsed', () =>
 it('keeps the update door and the old Maintenance name out of System', () => {
   renderPage()
 
-  expect(screen.queryByText('Update Hermes')).toBeNull()
+  expect(screen.queryByText('Update OPEN-VERSE')).toBeNull()
   expect(screen.queryByText('Maintenance')).toBeNull()
 })
 

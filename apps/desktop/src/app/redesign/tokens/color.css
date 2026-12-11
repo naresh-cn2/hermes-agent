@@ -190,7 +190,7 @@
     var(--portal-raw-pure-white) 2%,
     color-mix(in srgb, var(--portal-raw-black) 60%, color-mix(in srgb, var(--portal-surface-tint) 20%, transparent))
   );
-  /* Hermes' answer to a message held until sign up (18695:18641): the accent at 10%. */
+  /* OPEN-VERSE' answer to a message held until sign up (18695:18641): the accent at 10%. */
   --portal-surface-brand-card: var(--portal-raw-brand-10);
   /* Status labels (redesign/status-label.tsx): dark wears the solid pill with crisp ink, light the
      pale tint with the deepened ink; every pair is ≥ 4.5:1 in both modes, computed in
@@ -484,7 +484,7 @@
 /* A custom skin — a VS Code Marketplace theme, a local YAML skin, a plugin theme, or any built-in
    that is not the Portal palette (themes/context.tsx sets [data-custom-skin] on the root) — paints
    the redesign out of that theme's own seeds. The Portal skin keeps Figma's navy; here the tint is
-   cleared and every surface role the artwork used to supply comes from the theme, so no #0000F2 /
+   cleared and every surface role the artwork used to supply comes from the theme, so no #1D4ED8 /
    #0D0D1E navy is ever mixed in. The values are deliberately mode-agnostic: an ink step over the
    theme's own background is a lift on dark and a shade on light, which is how classic paints a skin. */
 :root[data-shell='portal'][data-custom-skin] {

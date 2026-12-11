@@ -456,7 +456,7 @@ export function refreshWindowPresence(): void {
 /** Start this window's reporter; called once by the hook that owns the gateway connection. */
 export function startPresenceReporter(): () => void {
   const reporter = createPresenceReporter({
-    // The user sees the reply on screen (or is actively in Hermes Desktop), or this client would
+    // The user sees the reply on screen (or is actively in OPEN-VERSE Desktop), or this client would
     // hand its own OS notification to a host that can show it.
     canAlert: sessionId => {
       if (sessionId !== null) {

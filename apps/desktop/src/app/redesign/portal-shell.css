@@ -366,7 +366,7 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
 
 :root[data-shell='portal'] .portal-nav-wing-glyph {
   position: absolute;
-  /* Figma 2676:31924: 12×24 Hermes wing centred cleanly inside the 20×28 blue badge.
+  /* Figma 2676:31924: 12×24 OPEN-VERSE wing centred cleanly inside the 20×28 blue badge.
      catalog-wing-retro.svg carries intrinsic 78.1×156.92 with no viewBox, so scale(0.155)
      maps it to 12.1×24.3px without mask-size clipping or edge cropping. */
   top: 50%;

@@ -1,4 +1,4 @@
-// The Hermes home the desktop main process runs against, resolved once at boot.
+// The OPEN-VERSE home the desktop main process runs against, resolved once at boot.
 // Resolving it here also registers it with the file-preview read guard, so the
 // home's (and every profile's) credential stores are refused before any IPC
 // read can be served.

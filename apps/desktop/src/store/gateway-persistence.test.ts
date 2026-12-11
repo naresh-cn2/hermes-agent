@@ -91,7 +91,7 @@ it('keeps every registered gateway the primary socket does not serve connected, 
   expect(keepRoute).toHaveBeenCalledTimes(2)
 })
 
-it('with a remote primary, keeps This device only where Hermes is installed (never starts the installer)', async () => {
+it('with a remote primary, keeps This device only where OPEN-VERSE is installed (never starts the installer)', async () => {
   $primaryGatewayRoute.set({ connectionId: 'homelab', mode: 'remote' })
   installProbe(true)
   stop = startPersistentGateways()
@@ -283,7 +283,7 @@ it('drops a This device dial still waiting on its probe once the primary route i
   expect(dialedRoutes()).not.toContainEqual(['local', 'default'])
 })
 
-it('never keeps a synced Hermes Cloud machine the roster defers (asleep), and keeps it once the roster finds it awake', () => {
+it('never keeps a synced OPEN-VERSE Cloud machine the roster defers (asleep), and keeps it once the roster finds it awake', () => {
   const cloud = (id: string) => ({
     id,
     kind: 'cloud' as const,

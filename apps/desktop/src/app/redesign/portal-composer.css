@@ -1418,7 +1418,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Talk to Hermes (yuna-proto-4-talk) ───────────────────────────────────── */
+/* ── Talk to OPEN-VERSE (yuna-proto-4-talk) ───────────────────────────────────── */
 :root[data-shell='portal'] [data-portal-composer] .portal-voice-strip {
   position: relative;
   z-index: 1;

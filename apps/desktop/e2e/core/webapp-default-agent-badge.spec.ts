@@ -18,13 +18,13 @@ test('Agents DEFAULT marker and header role follow the saved default agent acros
       const page = await context.newPage()
       await page.goto(webappLaunchLink(sandbox))
 
-      const nav = page.getByRole('navigation', { name: 'Hermes', exact: true })
+      const nav = page.getByRole('navigation', { name: 'OPEN-VERSE', exact: true })
       const agentsButton = nav.getByRole('button', { name: 'Agents', exact: true })
       await expect(agentsButton).toBeVisible({ timeout: 120_000 })
       await agentsButton.click()
 
       // The Portal Agents destination is a full-page card grid; the default agent reads
-      // "Default · <machine>" under its name. (The default profile is shown as "Hermes".)
+      // "Default · <machine>" under its name. (The default profile is shown as "OPEN-VERSE".)
       const defaultCard = page.getByRole('button', { name: /^(hermes|default) · /i })
       const analystCard = page.getByRole('button', { name: /^analyst · / })
       const defaultCardMeta = defaultCard.locator('.agent-directory-card-meta')
@@ -54,7 +54,7 @@ test('Agents DEFAULT marker and header role follow the saved default agent acros
       )
       await page.keyboard.press('Escape')
 
-      // The grid reads the same saved default: the marker moved from Hermes to analyst.
+      // The grid reads the same saved default: the marker moved from OPEN-VERSE to analyst.
       await agentsButton.click()
       await expect(analystCardMeta).toContainText('Default')
       await expect(defaultCardMeta).not.toContainText('Default')

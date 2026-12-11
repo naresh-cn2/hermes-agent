@@ -15,12 +15,12 @@ describe('host.spellcheck dictionary verbs', () => {
 
     desktopWindow.hermesDesktop = { spellcheckDictionary }
 
-    expect(await host.spellcheck.addWord('Hermes')).toBe(true)
-    expect(await host.spellcheck.removeWord('Hermes')).toBe(true)
+    expect(await host.spellcheck.addWord('OPEN-VERSE')).toBe(true)
+    expect(await host.spellcheck.removeWord('OPEN-VERSE')).toBe(true)
 
     expect(spellcheckDictionary.mock.calls).toEqual([
-      ['add', 'Hermes'],
-      ['remove', 'Hermes']
+      ['add', 'OPEN-VERSE'],
+      ['remove', 'OPEN-VERSE']
     ])
 
     spellcheckDictionary.mockResolvedValueOnce(false)
@@ -29,7 +29,7 @@ describe('host.spellcheck dictionary verbs', () => {
   })
 
   it('resolves false instead of throwing without a desktop shell or with a non-string', async () => {
-    expect(await host.spellcheck.addWord('Hermes')).toBe(false)
+    expect(await host.spellcheck.addWord('OPEN-VERSE')).toBe(false)
 
     const spellcheckDictionary = vi.fn(async () => {
       throw new Error('older shell')
@@ -37,7 +37,7 @@ describe('host.spellcheck dictionary verbs', () => {
 
     desktopWindow.hermesDesktop = { spellcheckDictionary }
 
-    expect(await host.spellcheck.removeWord('Hermes')).toBe(false)
+    expect(await host.spellcheck.removeWord('OPEN-VERSE')).toBe(false)
     expect(await host.spellcheck.addWord(42 as unknown as string)).toBe(false)
     expect(spellcheckDictionary).toHaveBeenCalledTimes(1)
   })

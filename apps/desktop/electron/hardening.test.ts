@@ -925,7 +925,7 @@ test('resolveReadableFileForIpc blocks common sensitive files', async () => {
   }
 })
 
-test('resolveReadableFileForIpc blocks Hermes credential stores in the home and every profile', async () => {
+test('resolveReadableFileForIpc blocks OPEN-VERSE credential stores in the home and every profile', async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-desktop-creds-'))
   const hermesHome = path.join(tempDir, 'hermes-home')
 
@@ -956,7 +956,7 @@ test('resolveReadableFileForIpc blocks Hermes credential stores in the home and 
       }
     }
 
-    // Ordinary Hermes files and same-named project files stay previewable.
+    // Ordinary OPEN-VERSE files and same-named project files stay previewable.
     const allowed = [path.join(hermesHome, 'config.yaml'), path.join(tempDir, 'project', 'auth.json')]
 
     for (const filePath of allowed) {
@@ -986,7 +986,7 @@ function trySymlink(target: string, link: string, type?: 'dir' | 'file' | 'junct
   }
 }
 
-test('resolveReadableFileForIpc blocks a link outside the home that resolves to a Hermes store', async () => {
+test('resolveReadableFileForIpc blocks a link outside the home that resolves to a OPEN-VERSE store', async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-desktop-creds-link-'))
   const hermesHome = path.join(tempDir, 'hermes-home')
 
@@ -1008,7 +1008,7 @@ test('resolveReadableFileForIpc blocks a link outside the home that resolves to 
   }
 })
 
-test('resolveReadableFileForIpc blocks relocated Hermes stores read through their real path', async () => {
+test('resolveReadableFileForIpc blocks relocated OPEN-VERSE stores read through their real path', async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-desktop-creds-moved-'))
   const hermesHome = path.join(tempDir, 'hermes-home')
   const workHome = path.join(tempDir, 'data', 'work-home')
@@ -1059,7 +1059,7 @@ test('resolveReadableFileForIpc blocks relocated Hermes stores read through thei
   }
 })
 
-test('sensitiveFileBlockReason re-resolves relocated Hermes stores at most once per window', () => {
+test('sensitiveFileBlockReason re-resolves relocated OPEN-VERSE stores at most once per window', () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-desktop-creds-ttl-'))
   const hermesHome = path.join(tempDir, 'hermes-home')
   const vaultDir = path.join(tempDir, 'data', 'vault')

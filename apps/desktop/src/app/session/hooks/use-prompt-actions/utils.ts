@@ -762,7 +762,7 @@ export function isVisibleUserMessage(message: ChatMessage): boolean {
 }
 
 /** A failed turn closes with an assistant error card, or — when the backend had
- *  no usable error surface — with the Hermes failed-turn notice hydrated as a
+ *  no usable error surface — with the OPEN-VERSE failed-turn notice hydrated as a
  *  system message. The notice IS the failure marker, never a success reply. */
 function closesFailedTurn(next: ChatMessage | undefined): boolean {
   return (

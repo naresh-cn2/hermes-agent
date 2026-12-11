@@ -85,7 +85,7 @@ it('asks a re-pointed connection again in the background after its old target re
 
         return refuses
           ? new Response(JSON.stringify({ connection_id: 'owl-edit', error: 'cloud_signin_required' }), {
-              headers: { 'X-Hermes-Relay-Refusal': 'cloud_signin_required' },
+              headers: { 'X-OPEN-VERSE-Relay-Refusal': 'cloud_signin_required' },
               status: 409
             })
           : json({ profiles: [{ name: 'default' }] })

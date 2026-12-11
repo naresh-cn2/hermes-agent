@@ -24,7 +24,7 @@ import { GHOST_ICON_BTN } from '../control-classes'
 
 import { PORTAL_TIP_DELAY } from './tip'
 
-/** The hint copy echoes the configured phrase: "hey hermes" reads as "Hey Hermes". */
+/** The hint copy echoes the configured phrase: "hey hermes" reads as "Hey OPEN-VERSE". */
 function titleCasePhrase(phrase: string) {
   return phrase.replace(/\b\p{L}/gu, letter => letter.toUpperCase())
 }

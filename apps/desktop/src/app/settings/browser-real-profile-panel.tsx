@@ -38,7 +38,7 @@ export function readUseRealProfile(record: Record<string, unknown> | undefined):
  * users reasonably never found ("no toggle in the browser section").
  *
  * Semantics mirror the config comment: turning it ON consents to snapshotting
- * the default browser's profile (cookies/logins) into a Hermes-owned copy;
+ * the default browser's profile (cookies/logins) into a OPEN-VERSE-owned copy;
  * turning it OFF deletes the snapshot store on next use. The toggle writes
  * config.yaml through the same deep-merging PUT /api/config every other
  * settings surface uses — applies to new sessions. It also signs the in-app
@@ -53,7 +53,7 @@ export function BrowserRealProfilePanel({ profile }: BrowserRealProfilePanelProp
   const [busy, setBusy] = useState(false)
 
   const enabled = readUseRealProfile(config)
-  // No default Chromium (with a profile) where Hermes runs, e.g. a cloud agent: turning it on could
+  // No default Chromium (with a profile) where OPEN-VERSE runs, e.g. a cloud agent: turning it on could
   // only fail. A switch already on stays usable so it can be turned off.
   const support = useHostSupport(profile)
   const unsupported = !support.realBrowserProfile && !enabled

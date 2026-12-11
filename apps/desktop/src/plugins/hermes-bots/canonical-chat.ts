@@ -119,7 +119,7 @@ async function openStoredBotChat(
   { background = false, intent = 'in-place' }: OpenStoredBotChatOptions = {}
 ): Promise<string> {
   if (!storedId || typeof host.openSession !== 'function') {
-    throw new Error('This Hermes Desktop version cannot open stored sessions')
+    throw new Error('This OPEN-VERSE Desktop version cannot open stored sessions')
   }
 
   const { bot, name, route } = botOwner(owner)
@@ -281,7 +281,7 @@ function errorAndCause(error: unknown): unknown[] {
 
 // Main names a stopped or failed Cloud machine (its listing's lifecycle; no dial wakes it) in this
 // sentence; an IPC rejection wraps it, so it is matched out of the message.
-const CLOUD_NOT_RUNNING = /This Hermes Cloud machine is [a-z]+\. Start it in Hermes Cloud, then try again\./
+const CLOUD_NOT_RUNNING = /This OPEN-VERSE Cloud machine is [a-z]+\. Start it in OPEN-VERSE Cloud, then try again\./
 
 function cloudMachineNotRunningReason(error: unknown): null | string {
   const message = error instanceof Error ? error.message : typeof error === 'string' ? error : ''
@@ -289,7 +289,7 @@ function cloudMachineNotRunningReason(error: unknown): null | string {
   return message.match(CLOUD_NOT_RUNNING)?.[0] ?? null
 }
 
-/** A Hermes Cloud machine's refused Nous login (the host's `CloudSignInRequiredError`, read by name
+/** A OPEN-VERSE Cloud machine's refused Nous login (the host's `CloudSignInRequiredError`, read by name
  *  across realms): the host already shows its one Sign in again prompt for it. */
 function isCloudSignInRefusal(error: unknown): boolean {
   return (error as { name?: unknown } | null)?.name === 'CloudSignInRequiredError'
@@ -317,7 +317,7 @@ export function botOpenReason(error: unknown, bot: RosterRow, botName: string, s
   // answers code 4000, which other refusals share, so its own sentence is the only mark. A missing
   // method never reaches here: notifyBotOpenFailure answers that first.
   if (/out of sync \(different versions\)/i.test(text)) {
-    return b.openNeedsUpdateMessage(bot.connectionLabel || bot.connectionId || 'Hermes')
+    return b.openNeedsUpdateMessage(bot.connectionLabel || bot.connectionId || 'OPEN-VERSE')
   }
 
   // The RPC client's own deadline (`request timed out after Ns: method`) carries no code.
@@ -357,7 +357,7 @@ export function notifyBotOpenFailure(
   const reason = notRunning ?? (explain ? botOpenReason(error, bot, name, step) : null)
 
   if (botModeGatewayNeedsUpdate(error)) {
-    const connectionLabel = bot.connectionLabel || bot.connectionId || 'Hermes'
+    const connectionLabel = bot.connectionLabel || bot.connectionId || 'OPEN-VERSE'
     host.notify?.({
       kind: 'error',
       title: b.openNeedsUpdateTitle,
@@ -975,7 +975,7 @@ export async function prepareBotSource(bot: RosterRow) {
   if (route && typeof host.requestProfile !== 'function') {
     throw new Error(
       getPluginCtx()?.i18n?.t('bot.remoteConnectionsUnsupported') ??
-        'Update Hermes Desktop to chat with bots on other connections.'
+        'Update OPEN-VERSE Desktop to chat with bots on other connections.'
     )
   }
 

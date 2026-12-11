@@ -147,7 +147,7 @@ export function sshBootFailureHeadline(
 
 // True when the boot error is the app's own timeout or unreachable-gateway
 // report (the renderer's "Timed out minting…" deadlines, the ticket mint's
-// "Could not reach the remote Hermes gateway…"). Signing in again fixes none
+// "Could not reach the remote OPEN-VERSE gateway…"). Signing in again fixes none
 // of these, so they keep the remote Retry path.
 function isRemoteTransportFailure(error: string | null | undefined): boolean {
   const text = String(error || '').toLowerCase()

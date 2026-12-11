@@ -144,7 +144,7 @@ describe('ComposerCompactControlsSheet (HADESK-369)', () => {
     $projectTree.set([
       {
         id: 'proj-1',
-        label: 'Hermes Desktop',
+        label: 'OPEN-VERSE Desktop',
         path: '/home/user/hermes-desktop',
         repos: [],
         sessionCount: 2
@@ -194,7 +194,7 @@ describe('ComposerCompactControlsSheet (HADESK-369)', () => {
     expect(trigger.hasAttribute('data-non-default-approval')).toBe(true)
     expect(screen.getByTestId('composer-compact-approval-badge').textContent).toContain('Off')
     expect(screen.getByTestId('composer-compact-approval-badge').querySelector('[data-pixel-icon="shield"], .tabler-icon-shield-off')).not.toBeNull()
-    expect(trigger.textContent).toContain('Hermes Desktop')
+    expect(trigger.textContent).toContain('OPEN-VERSE Desktop')
 
     // Keyboard-open 1-tap settings icon also carries a visible non-default approval dot.
     expect(screen.getByTestId('composer-approval-alert-dot')).toBeTruthy()
@@ -207,10 +207,10 @@ describe('ComposerCompactControlsSheet (HADESK-369)', () => {
 
     const trigger = screen.getByTestId('composer-compact-controls-trigger')
     expect(trigger.textContent).toContain('hermes-desktop')
-    expect(trigger.textContent).not.toContain('Hermes Desktop')
+    expect(trigger.textContent).not.toContain('OPEN-VERSE Desktop')
 
     act(() => $projectTree.set(projects))
-    expect(trigger.textContent).toContain('Hermes Desktop')
+    expect(trigger.textContent).toContain('OPEN-VERSE Desktop')
   })
 
   it('opens the bottom sheet and lets nested dropdown menus change settings without closing the sheet', async () => {

@@ -339,7 +339,7 @@ contextBridge.exposeInMainWorld('hermesDesktop', {
   oauthLoginConnectionConfig: (remoteUrl, options) =>
     ipcRenderer.invoke('hermes:connection-config:oauth-login', remoteUrl, options),
   oauthLogoutConnectionConfig: remoteUrl => ipcRenderer.invoke('hermes:connection-config:oauth-logout', remoteUrl),
-  // Hermes Cloud: one system-browser sign-in powers discovery + silent
+  // OPEN-VERSE Cloud: one system-browser sign-in powers discovery + silent
   // per-agent sign-in (portal token exchange).
   cloud: {
     status: () => ipcRenderer.invoke('hermes:cloud:status'),

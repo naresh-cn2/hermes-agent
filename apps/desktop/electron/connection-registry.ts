@@ -4,7 +4,7 @@
  * Pure, electron-free helpers for the desktop's multi-connection registry —
  * the v2 successor to the single global `mode` + `remote` block in
  * connection.json. The registry is a named list of agent SOURCES (local
- * runtime, remote gateways, Hermes Cloud instances, SSH hosts) that are all
+ * runtime, remote gateways, OPEN-VERSE Cloud instances, SSH hosts) that are all
  * registered at once; routing/pooling changes that consume the registry land
  * separately, so this module is deliberately storage-shaped, not
  * transport-shaped.
@@ -88,7 +88,7 @@ export interface RegistryConnection {
    * fingerprint, so one shared `token` made every reconnect reap the other
    * profile's live serve (#142454). `token` stays the legacy fallback. */
   ownerTokens?: Record<string, unknown>
-  /** Hermes Cloud machine sync (the gateway's, hermes_cli/gateway_connections.py): the account
+  /** OPEN-VERSE Cloud machine sync (the gateway's, hermes_cli/gateway_connections.py): the account
    *  (`${sub}:${org}`) and portal machine id this row stands for. Routing hints only; a
    *  bearer's audience still comes from that account's listing (cloud-gateway-machines.ts). */
   cloudAccountId?: string
@@ -618,7 +618,7 @@ export function resolveRegistryLocalRoute(
   const profileKey = raw || 'default'
   const concrete = raw.length > 0
 
-  // The Nous auth host (the local gateway that mints Hermes Cloud passes) is THIS machine's default
+  // The Nous auth host (the local gateway that mints OPEN-VERSE Cloud passes) is THIS machine's default
   // profile, always: a remote override saved for it, or a remote primary, must not route it there.
   // Delegating would follow the primary's route, which for a Cloud primary is the very boot waiting
   // on this pass.
@@ -791,7 +791,7 @@ export function profileMetadataFromApiProfiles(profiles: unknown[]): Record<stri
  * device is clickable; never-seen remote sources stay empty (no seed) since
  * an unreachable URL is not evidence a backend exists there.
  */
-/** The kind the roster treats a source as: a row with the machine link is a Hermes Cloud machine
+/** The kind the roster treats a source as: a row with the machine link is a OPEN-VERSE Cloud machine
  *  (deferred while asleep, seeded as connect-on-demand), whatever kind it was saved with. */
 export function rosterSourceKind(
   connection: Pick<RegistryConnection, 'cloudAccountId' | 'cloudMachineId' | 'kind'>
@@ -816,12 +816,12 @@ export function rememberSshEnumeration(
     return { profiles: cached, error: enumeration.error }
   }
 
-  // An undialed ssh box, or a sleeping Hermes Cloud machine never enumerated yet.
+  // An undialed ssh box, or a sleeping OPEN-VERSE Cloud machine never enumerated yet.
   if ((kind === 'ssh' || kind === 'cloud') && enumeration.error === 'connect-on-demand') {
     return { profiles: ['default'], error: 'connect-on-demand' }
   }
 
-  // A Hermes Cloud machine is the account's, listed by the portal: it never leaves the roster. One
+  // A OPEN-VERSE Cloud machine is the account's, listed by the portal: it never leaves the roster. One
   // that could not be enumerated yet (its pass refused to this Nous login, a failed read) keeps its
   // default agent with the reason, so the user's click is what retries and meets the sign-in prompt.
   if (kind === 'cloud') {
@@ -1003,7 +1003,7 @@ export interface UpdateEligibility {
 }
 
 /**
- * Whether "Update all instances" may drive this connection. Hermes Cloud
+ * Whether "Update all instances" may drive this connection. OPEN-VERSE Cloud
  * instances are platform-managed — we never run `hermes update` against them,
  * including one saved as a plain URL remote. Local, remote, and ssh sources
  * are all eligible (reachability and busy checks happen at dispatch time).
@@ -1090,7 +1090,7 @@ export interface ConnectionInput {
  * edit and that entry is excluded from the label-collision check.
  */
 /**
- * Auth mode a stored remote-shaped entry actually uses. A Hermes Cloud gateway
+ * Auth mode a stored remote-shaped entry actually uses. A OPEN-VERSE Cloud gateway
  * signs in through its OAuth session and never keeps a pasted token (the save
  * path drops one), so a cloud entry on token auth with no token has no
  * credential at all and Test can only fail (#89529). Read it as oauth; a cloud
@@ -1214,7 +1214,7 @@ export function normalizeConnectionInput(input: ConnectionInput, registry: Conne
     // Extra gateway headers (access-proxy credentials) apply to any
     // remote-shaped entry regardless of auth mode — Cloudflare Access sits in
     // front of both token- and OAuth-gated gateways. Normalization drops
-    // transport-/Hermes-managed names; an empty result stores nothing.
+    // transport-/OPEN-VERSE-managed names; an empty result stores nothing.
     if (input.headers !== undefined) {
       const headers = normalizeRemoteHeaders(input.headers)
 
@@ -1573,7 +1573,7 @@ export function migrateV1ToRegistry(v1: unknown): ConnectionRegistry {
     }
 
     const label = uniqueLabel(
-      hostLabelFromBaseUrl(url) || (kind === 'cloud' ? 'Hermes Cloud' : 'Remote gateway'),
+      hostLabelFromBaseUrl(url) || (kind === 'cloud' ? 'OPEN-VERSE Cloud' : 'Remote gateway'),
       connections.map(c => c.label)
     )
 
@@ -1805,7 +1805,7 @@ export function reconcileAppliedGlobalConnection(
 
   const kind: ConnectionKind = mode === 'cloud' ? 'cloud' : 'remote'
 
-  const hostLabel = hostLabelFromBaseUrl(url) || (kind === 'cloud' ? 'Hermes Cloud' : 'Remote gateway')
+  const hostLabel = hostLabelFromBaseUrl(url) || (kind === 'cloud' ? 'OPEN-VERSE Cloud' : 'Remote gateway')
   const name = kind === 'cloud' ? String(block.name ?? existing?.name ?? '').trim() : ''
 
   const label =

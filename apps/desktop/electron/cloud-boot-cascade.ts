@@ -1,7 +1,7 @@
 /**
  * cloud-boot-cascade.ts
  *
- * Pure decision seam for self-healing a Hermes Cloud agent connection at boot.
+ * Pure decision seam for self-healing a OPEN-VERSE Cloud agent connection at boot.
  *
  * A `cloud` connection authenticates to its agent with a bearer minted by the
  * silent per-agent token exchange (main.ts `cloudAgentAuth.signIn`, audience
@@ -27,7 +27,7 @@ export interface CloudBootCascadeCandidate {
  * silent per-agent sign-in and a single retry, rather than surfacing the
  * reauth error immediately. Requires all of:
  *
- *   - the connection is a Hermes Cloud agent (`remoteKind: 'cloud'`);
+ *   - the connection is a OPEN-VERSE Cloud agent (`remoteKind: 'cloud'`);
  *   - it uses the OAuth auth mode (`authMode: 'oauth'`), the only mode the
  *     token exchange can mint credentials for;
  *   - the failure is the terminal reauth error (`isReauthRequired`), i.e. the

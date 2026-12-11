@@ -89,7 +89,7 @@ function UserDeviceStatus({ state }: { state: UserDeviceState }) {
 
 /**
  * Agent settings ▸ Safety ▸ This computer: whether THIS agent, running on another machine (remote, SSH,
- * Hermes Cloud), may act on this computer. Each agent has its own setting; one nobody set is on (Ask
+ * OPEN-VERSE Cloud), may act on this computer. Each agent has its own setting; one nobody set is on (Ask
  * every time). Electron only, and only for an agent on another machine: one on this computer already
  * acts here, and the Webapp has no bridge.
  */

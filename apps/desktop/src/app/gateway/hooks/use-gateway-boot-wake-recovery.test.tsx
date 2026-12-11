@@ -621,7 +621,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
   })
 
   // A Cloud machine as the primary, asleep or still cold-starting at app start: it is available, so
-  // the start never fails or blocks on it ("Hermes couldn't start", the connecting overlay) and
+  // the start never fails or blocks on it ("OPEN-VERSE couldn't start", the connecting overlay) and
   // never redials it by itself; the user's own reconnect is the wake.
   it('renders the shell for a Cloud primary that cannot be reached at app start', async () => {
     const { $connectionsRegistry } = await import('@/store/connection-registry-state')
@@ -633,7 +633,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
     } as never)
     const desktop = fakeDesktop()
     desktop.getConnection.mockRejectedValue(
-      new Error('Could not reach the remote Hermes gateway while refreshing its WebSocket ticket. Try reconnecting.')
+      new Error('Could not reach the remote OPEN-VERSE gateway while refreshing its WebSocket ticket. Try reconnecting.')
     )
     ;(window as { hermesDesktop?: unknown }).hermesDesktop = desktop
 

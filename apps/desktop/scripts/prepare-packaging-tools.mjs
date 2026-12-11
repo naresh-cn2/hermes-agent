@@ -68,6 +68,22 @@ export function markIconsToolsetCommonJS(out) {
 }
 
 /**
+ * The deepest directory that contains every one of the given paths.
+ * @param {string[]} paths
+ * @returns {string}
+ */
+function commonAncestor(paths) {
+  const parts = paths.map(entry => path.resolve(entry).split(path.sep))
+  let common = parts[0]
+  for (const part of parts.slice(1)) {
+    let index = 0
+    while (index < common.length && index < part.length && common[index] === part[index]) index++
+    common = common.slice(0, index)
+  }
+  return common.join(path.sep)
+}
+
+/**
  * Acquire bytes without signing credentials. Builder modules are loaded only
  * after the explicit cache root has been selected, before their lazy state runs.
  * @param {{ source: string, out: string, cache: string, target?: string, formats?: string[], dmgbuild?: string }} options
@@ -84,9 +100,9 @@ async function preparePackagingTools({ source, out, cache, target = `${process.p
   pinnedPackageRoot(source, 'electron-builder')
   const require = createRequire(path.join(source, 'apps/desktop/package.json'))
   const config = require(path.join(source, 'apps/desktop/electron-builder.config.cjs'))
-  formats ??= process.platform === 'win32' ? ['msix'] : process.platform === 'darwin' ? ['dmg', 'zip'] : ['AppImage']
+  formats ??= process.platform === 'win32' ? ['nsis'] : process.platform === 'darwin' ? ['dmg', 'zip'] : ['AppImage']
   if (process.env.CUSTOM_DMGBUILD_PATH) throw new Error('Preparation must select the pinned dmgbuild supplier, not CUSTOM_DMGBUILD_PATH')
-  const supported = process.platform === 'win32' ? ['dir', 'msix', 'zip'] : process.platform === 'darwin' ? ['dir', 'dmg', 'zip'] : ['dir', 'AppImage', 'deb', 'rpm', 'zip']
+  const supported = process.platform === 'win32' ? ['dir', 'nsis', 'msix', 'zip'] : process.platform === 'darwin' ? ['dir', 'dmg', 'zip'] : ['dir', 'AppImage', 'deb', 'rpm', 'zip']
   if (formats.some(format => !supported.includes(format))) throw new Error(`Unsupported prepared package formats: ${formats.join(', ')}`)
   const dmg = formats.includes('dmg') ? prepareDmgbuild({ source, out, cache, binary: dmgbuild }) : null
   const previousCache = process.env.ELECTRON_BUILDER_CACHE
@@ -156,6 +172,19 @@ async function acquirePackagingTools({ source, out, cache, target, formats, buil
     const { Arch } = await import(pathToFileURL(path.join(builderRoot, 'dist/index.js')).href)
     const tools = await appimage.getAppImageTools(config.toolsets?.appimage, Arch[packagingTargetArch(target)], resourcesDir)
     toolsets.appimage = copyTool(path.dirname(tools.mksquashfs), path.join(out, 'appimage'))
+  }
+  if (formats.includes('nsis')) {
+    if (process.platform !== 'win32') throw new Error('The NSIS installer is a Windows target')
+    const nsis = await load('toolsets/nsis.js')
+    // One bundle owns all three pieces the installer needs: the makensis
+    // entrypoint, the plugin tree and elevate.exe. The common ancestor of the
+    // three is that bundle root, for the modern unified bundle and for the
+    // legacy split one alike.
+    const makeNsis = await nsis.getMakeNsisPath(config.toolsets?.nsis, resourcesDir)
+    const plugins = await nsis.getNsisPluginsPath(config.toolsets?.nsis, resourcesDir)
+    const elevate = await nsis.getNsisElevatePath(config.toolsets?.nsis, resourcesDir)
+    const bundleRoot = commonAncestor([makeNsis.path, plugins, elevate])
+    toolsets.nsis = copyTool(bundleRoot, path.join(out, 'nsis'))
   }
   if (formats.some(format => format === 'deb' || format === 'rpm')) {
     const fpm = await load('toolsets/fpm.js')

@@ -135,7 +135,7 @@ describe('AboutSettings', (): void => {
     expect(checkBackendUpdates).toHaveBeenCalledTimes(2)
   })
 
-  it('hides the Hermes Cloud backend update card and never checks it', (): void => {
+  it('hides the OPEN-VERSE Cloud backend update card and never checks it', (): void => {
     $connection.set({ ...connection('remote'), baseUrl: 'https://lab.agents.nousresearch.com', remoteKind: 'cloud' })
     render(<AboutSettings />)
 
@@ -450,7 +450,7 @@ describe('AboutSettings', (): void => {
       expect(within(details).queryByText(en.updates.versionDetailsBackend)).toBeNull()
     })
 
-    it('names this computer’s Hermes agent when it runs a different build from the app', (): void => {
+    it('names this computer’s OPEN-VERSE agent when it runs a different build from the app', (): void => {
       $desktopVersion.set({ ...$desktopVersion.get()!, appVersion: '0.22.0', backendVersion: '0.25.0' })
       render(<AboutSettings />)
 

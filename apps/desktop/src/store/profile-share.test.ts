@@ -173,7 +173,7 @@ describe('runExportProfileFlow', () => {
         expect(String(url)).not.toContain('served-token')
         expect(init.method).toBe('POST')
         const headers = new Headers(init.headers)
-        expect(headers.get('X-Hermes-Session-Token')).toBe('served-token')
+        expect(headers.get('X-OPEN-VERSE-Session-Token')).toBe('served-token')
         const sentBody = JSON.parse(String(init.body)) as { extra_files?: Record<string, string> }
         const overlay = JSON.parse(sentBody.extra_files?.['desktop.json'] ?? '{}') as ProfileDesktopOverlay
         expect(overlay.skin).toBe('mono')

@@ -1,6 +1,12 @@
 // The desktop product identity — THE single source for every name-shaped
-// value a variant owns. HERMES_DESKTOP_VARIANT=light builds "Hermes
-// Light", the remote-only client; everything else is full "Hermes".
+// value a variant owns. HERMES_DESKTOP_VARIANT=light builds "OPEN-VERSE
+// Light", the remote-only client; everything else is full "OPEN-VERSE".
+//
+// OPEN-VERSE is a CN2-branded build of the OPEN-VERSE desktop app. The
+// runtime underneath is unchanged — only the names, ids and artwork the user
+// sees are ours. The `cliName` stays the runtime's own command ("hermes")
+// because it names the Python entry point the payload actually ships; the
+// Windows GUI executable and every installer label use `displayName`.
 //
 // Consumed at build time by electron-builder.config.cjs (packaging
 // identity). electron/product-identity.ts is the typed runtime accessor.
@@ -8,17 +14,27 @@
 /// <reference types="node" />
 'use strict'
 
+// The default variant is the unpackaged dev build: it must stay distinct from
+// the shipped `bundled` product on every OS-visible marker, or a `pnpm dev`
+// instance and an installed OPEN-VERSE would share one userData dir, one
+// single-instance lock and one uninstall entry. `bundled` is the product that
+// ships (it carries the agent payload) and keeps `dev.cn2.openverse`, the app
+// id every released OPEN-VERSE installer has always installed under.
 const variants = {
-  '': { display: 'Hermes', kebab: 'hermes', pascal: 'Hermes' },
+  '': {
+    display: 'OPEN-VERSE Dev',
+    pascal: 'OpenVerseDev',
+    appId: 'dev.cn2.openverse-dev'
+  },
   light: {
-    display: 'Hermes Light',
-    kebab: 'hermes-light',
-    pascal: 'HermesLight'
+    display: 'OPEN-VERSE Light',
+    pascal: 'OpenVerseLight',
+    appId: 'dev.cn2.openverse-light'
   },
   bundled: {
-    display: 'Hermes Agent',
-    kebab: 'hermes-bundled',
-    pascal: 'HermesBundled'
+    display: 'OPEN-VERSE',
+    pascal: 'OpenVerse',
+    appId: 'dev.cn2.openverse'
   }
 }
 
@@ -59,6 +75,11 @@ const displayName = buildCommit
 
 const kebabSuffix = buildCommit ? `-${buildCommit}` : canary ? '-canary' : ''
 const pascalSuffix = buildCommit ? `Commit${buildCommit}` : canary ? 'Canary' : ''
+// The payload's own CLI command. The runtime ships a Python entry point
+// called "hermes"; renaming it here would break every command the desktop
+// app and the bundled runtime resolve against, so it stays as the runtime
+// names it. The GUI executable, installer labels and window titles use
+// `displayName`.
 const cliName = `${light ? 'hermes-light' : 'hermes'}${kebabSuffix}`
 // A canary builds the Store package too (the canary runs every stable lane), but only stable
 // releases ever submit one: canary publication never reaches the Store job.
@@ -73,14 +94,22 @@ const identity = {
   store,
   light,
   displayName,
-  appId: `com.nousresearch.${name.kebab}${kebabSuffix}`,
+  // The kebab suffix keeps a canary/commit install's registry entry, userData
+  // dir and single-instance lock away from the stable one, exactly the way the
+  // display name and pascal name do.
+  appId: `${name.appId}${kebabSuffix}`,
   // Store and commit builds do not publish a release feed.
   channel: store || buildCommit ? null : light ? (canary ? 'light-canary' : 'light') : (canary ? 'canary' : 'latest'),
   appNamePascal: `${name.pascal}${pascalSuffix}`,
+  // The artifact name stem is a *channel-safe identifier* (the release-channel
+  // protocol and Python's validate_identity both cap it at [A-Za-z0-9]), so it
+  // is the variant's pascal name, never the brand. Installer filenames are
+  // brand-literal (`OPEN-VERSE-2.0.0-win64-setup.exe`) and come from the
+  // electron-builder config, not from this field.
   artifactNamePascal: name.pascal,
   windowsExecutableName: kebabSuffix ? cliName : displayName,
   cliName,
-  msixAppIdWithOrg: `NousResearch.${name.pascal}${pascalSuffix}`,
+  msixAppIdWithOrg: `CN2.${name.pascal}${pascalSuffix}`,
   ...(store
     ? {
         storeMsix: {
@@ -88,9 +117,9 @@ const identity = {
           // validated + re-signed by the Store on submission. Canary builds use
           // a distinct non-production identity name so a staged canary bundle
           // can never pass for a stable Partner Center submission.
-          identityName: canary ? 'NousResearchInc.HermesAgentCanary' : 'NousResearchInc.HermesAgent',
+          identityName: canary ? 'CN2Inc.OpenVerseCanary' : 'CN2Inc.OpenVerse',
           publisher: 'CN=EE6D86E4-606F-4E38-B940-AD7248C9D519',
-          publisherDisplayName: 'Nous Research Inc.'
+          publisherDisplayName: 'CN2 Inc.'
         }
       }
     : {})

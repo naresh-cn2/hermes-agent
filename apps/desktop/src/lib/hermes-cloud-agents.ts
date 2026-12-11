@@ -1,5 +1,5 @@
 /**
- * Hermes Cloud for Settings ▸ Backup & Transfer: the Nous sign-in, the agent list, and a silent
+ * OPEN-VERSE Cloud for Settings ▸ Backup & Transfer: the Nous sign-in, the agent list, and a silent
  * sign-in to one agent saved as a gateway connection. All through `window.hermesDesktop.cloud`
  * (native: the portal browser session in Electron; Webapp: `lib/browser-cloud.ts`) and
  * `window.hermesDesktop.connections`, so a test rig stubs those bridge methods.
@@ -25,17 +25,17 @@ function bridge() {
   const desktop = typeof window === 'undefined' ? undefined : window.hermesDesktop
 
   if (!desktop?.api) {
-    throw new Error('Hermes desktop bridge unavailable')
+    throw new Error('OPEN-VERSE desktop bridge unavailable')
   }
 
   return desktop
 }
 
-/** Transfer is offered everywhere except a Webapp Hermes Cloud itself serves: that tab IS a cloud
+/** Transfer is offered everywhere except a Webapp OPEN-VERSE Cloud itself serves: that tab IS a cloud
  *  agent. */
 export const transferAvailable = (): boolean => !servedByHermesCloud()
 
-/** `hermes backup` of the whole Hermes home on `owner`, then a save of the archive. */
+/** `hermes backup` of the whole OPEN-VERSE home on `owner`, then a save of the archive. */
 export async function backup(owner: TransferEndpoint, onLine?: (line: string) => void): Promise<BackupResult> {
   const archive = await runBackup(transferRequest, owner, onLine)
   const save = bridge().saveGatewayFile
@@ -77,7 +77,7 @@ export async function connectCloudAgent(agent: DesktopCloudAgent, org?: string):
   const signIn = await desktop.cloud.agentSignIn(url)
 
   if (!signIn.connected) {
-    throw new Error('Sign-in to this agent did not finish. Sign in to Hermes Cloud again.')
+    throw new Error('Sign-in to this agent did not finish. Sign in to OPEN-VERSE Cloud again.')
   }
 
   if (signIn.connectionId) {

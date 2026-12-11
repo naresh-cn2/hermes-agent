@@ -74,7 +74,7 @@ export const ICONS: readonly GalleryEntry[] = [
         label: mask.label,
         render: () => <AgentOrb color={mask.hue} index={30 + idx * 17} size={32} />
       })),
-      { label: 'inverted', render: () => <AgentOrb color="#0000f2" index={30} inverted size={32} /> },
+      { label: 'inverted', render: () => <AgentOrb color="#1d4ed8" index={30} inverted size={32} /> },
       {
         label: 'FigmaAgentIcon outline',
         render: () => <FigmaAgentIcon color={profileColor('research')} size={32} variant="outline" />

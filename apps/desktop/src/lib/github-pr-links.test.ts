@@ -95,7 +95,7 @@ describe('isRestatedPrLabel', () => {
     'my fix',
     'other/repo#164443',
     'NousResearch/hermes-agent#164443',
-    'nousresearch/Hermes-Agent#164443',
+    'nousresearch/OPEN-VERSE-Agent#164443',
     '#12',
     'PR #1644430'
   ])('keeps %j', label => {

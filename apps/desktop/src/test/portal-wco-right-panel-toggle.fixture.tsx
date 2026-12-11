@@ -263,14 +263,14 @@ function FixtureShell() {
             >
               <div className="flex min-h-0 flex-1">
                 <nav
-                  aria-label="Hermes"
+                  aria-label="OPEN-VERSE"
                   className="portal-rail shrink-0"
                   data-collapsed="false"
                   data-slot="global-nav"
                   style={{ width: '200px' }}
                 >
                   <div className="portal-nav-header">
-                    <span className="portal-nav-brand">Hermes</span>
+                    <span className="portal-nav-brand">OPEN-VERSE</span>
                   </div>
                 </nav>
                 <div className="flex min-h-0 min-w-0 flex-1" data-slot="layout-cover">

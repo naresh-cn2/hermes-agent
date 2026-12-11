@@ -9,7 +9,7 @@ commands package the current desktop build; they do not stage a fresh runtime.
 |---|---|---|
 | Windows x64 / ARM64, sideload | Signed per-architecture MSIX packages, combined into a universal `.msixbundle`; `.appinstaller` descriptor | Windows App Installer |
 | Windows x64 / ARM64, Store | Store-identity MSIX packages and a separate Store bundle | Microsoft Store |
-| macOS ARM64 (Apple Silicon) | Signed, notarized `Hermes Agent.app` in DMG and ZIP artifacts | `electron-updater` with Squirrel.Mac |
+| macOS ARM64 (Apple Silicon) | Signed, notarized `OPEN-VERSE.app` in DMG and ZIP artifacts | `electron-updater` with Squirrel.Mac |
 | Linux x64 / ARM64 | AppImage (`x86_64` and `arm64`), built and install-smoked on canary tags and opt-in `--with linux` stable claims; the local builder (`scripts/build-bundle.sh`) builds them without the smoke | Canary and opt-in stable builds: `electron-updater` (`AppImageUpdater`) from `releases/linux/<channel>/<channel>-linux{,-arm64}.yml`, published only when both arches pass smoke (stable reconciled post-publication via `linux-evidence.json`). Local builds without a baked feed URL: external replacement |
 
 The current MSIX manifest requires Windows 11 22H2 (`10.0.22621.0`) for both
@@ -208,7 +208,7 @@ on each target, then verify signed installers and launchers on their native host
 macOS packaging retains the caller's login `HOME` for keychain import and signing.
 An explicit keychain path does not make Security.framework work under a scratch
 home. Dependency preparation and product compilation still use the isolated home.
-Hermes state and explicit dependency-cache paths remain build-owned during packaging.
+OPEN-VERSE state and explicit dependency-cache paths remain build-owned during packaging.
 
 ## Commit-only builds
 
@@ -337,7 +337,7 @@ bundled Python checker. Its OS-registered App Installer source still owns
 automatic updates.
 
 Store builds use `Windows.Services.Store.StoreContext` to check, download,
-and request installation inside Hermes. The native consent UI attaches to the
+and request installation inside OPEN-VERSE. The native consent UI attaches to the
 current desktop window. Download finishes before backend shutdown; the existing
 relaunch waiter is registered before the install request. Unknown checks,
 cancellation and request failures do not count as successful updates. Native
@@ -347,7 +347,7 @@ On Windows bundles, PM builds dependency generations on a verified writable
 copy of the bundled Python in its user store. A venv's `Scripts\python.exe` is a
 redirector outside the package. Windows refuses it (WinError 5) when it starts the
 packaged interpreter, and uv runs that redirector during every lock, sync and
-`pip check`. Hermes never runs a venv's own executables. The app and execution
+`pip check`. OPEN-VERSE never runs a venv's own executables. The app and execution
 aliases keep their signed bundled launchers, and children that need a
 generation's packages start through `pm.environments.venv_command`: the bundled
 Python with `-S` plus `pm/_venv_entry.py`, which attaches the generation's
@@ -411,8 +411,8 @@ For an ordinary package of that desktop build, use the workspace's
 `dist:win`, `dist:mac`, `dist:linux`, or `pack` command. Those commands do not
 replace the complete tagged build described above.
 
-Icons are generated from `assets/nous-girl-*.svg` and `assets/backgrounds/`.
-`node scripts/generate-icons.mjs` renders them with the Hermes runtime Python
+Icons are generated from `assets/openverse-mark-*.svg` and `assets/backgrounds/`.
+`node scripts/generate-icons.mjs` renders them with the OPEN-VERSE runtime Python
 (`HERMES_PYTHON`, else `python` on PATH); Pillow and resvg-py are core
 dependencies. Generated PNG/ICO/ICNS files are not source assets.
 

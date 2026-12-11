@@ -458,7 +458,7 @@ describe('GatewaySettings', () => {
     })
   })
 
-  // The Webapp is served by one Hermes host and can only reach that host, so no
+  // The Webapp is served by one OPEN-VERSE host and can only reach that host, so no
   // mode switch, Cloud sign-in or saved connection can act there. What applies
   // is which host this is and, behind the sign-in gate, signing out of it.
   describe('in the Webapp', () => {
@@ -492,7 +492,7 @@ describe('GatewaySettings', () => {
     })
 
     it.each([false, true])(
-      'renders the Connection mode cards and the Hermes Cloud view, with no URL form (embedded: %s)',
+      'renders the Connection mode cards and the OPEN-VERSE Cloud view, with no URL form (embedded: %s)',
       async embedded => {
         const fetchMock = installWebapp('gated')
         const toLogin = vi.fn((event: Event) => event.preventDefault())

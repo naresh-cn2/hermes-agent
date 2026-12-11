@@ -13,8 +13,8 @@ import { $desktopOnboarding, startCloudNousSignIn } from '@/store/onboarding'
 import { isAuxiliaryWindow } from '@/store/windows'
 
 /**
- * The one Hermes Cloud sign-in prompt, for Desktop and the Webapp alike: a Cloud machine whose pass
- * the Hermes that owns Cloud machines (this computer's gateway on Desktop, the serving one in the
+ * The one OPEN-VERSE Cloud sign-in prompt, for Desktop and the Webapp alike: a Cloud machine whose pass
+ * the OPEN-VERSE that owns Cloud machines (this computer's gateway on Desktop, the serving one in the
  * Webapp) cannot mint for its Nous login. Both shells deliver that refusal as the one typed error
  * (`CloudSignInRequiredError`, read by `cloudSignInRefusalOf`); a request the user made announces
  * it (`announceCloudSignIn`) and this prompt answers, worded for the portal's reason, with one

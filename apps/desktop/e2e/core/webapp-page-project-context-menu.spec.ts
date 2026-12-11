@@ -212,7 +212,7 @@ test('HADESK-331: Portal full pages omit Toggle tabs, project rows open project 
       await verifyPortalOverlayPage(page, 'Routines')
       await verifyPortalOverlayPage(page, 'Settings')
       await verifyPortalWorkspacePage(page, 'Connections')
-      await verifyPortalWorkspacePage(page, 'Hermes Market')
+      await verifyPortalWorkspacePage(page, 'OPEN-VERSE Market')
       await verifyPortalWorkspacePage(page, 'Library')
       await verifyPortalProjectRowContextMenu(page)
       await verifyClassicTabStripMenuPreserved(page, origin)

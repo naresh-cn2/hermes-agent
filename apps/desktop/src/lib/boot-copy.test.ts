@@ -33,36 +33,36 @@ describe('boot copy by host', () => {
   it('drops the Desktop wording in a browser tab (the Webapp)', () => {
     document.documentElement.dataset.hermesDesktopHost = 'browser'
 
-    expect(bootStepCopy('startingHermesDesktop')).toBe('Starting Hermes…')
+    expect(bootStepCopy('startingHermesDesktop')).toBe('Starting OPEN-VERSE…')
     expect(bootStepCopy('startingDesktopConnection')).toBe('Starting connection')
-    expect(bootReadyCopy()).toBe('Hermes is ready')
+    expect(bootReadyCopy()).toBe('OPEN-VERSE is ready')
   })
 
   it('drops it before the bridge writes the marker, from the serving globals', () => {
     win.__HERMES_UI_SURFACE__ = 'webapp'
 
-    expect(bootStepCopy('startingHermesDesktop')).toBe('Starting Hermes…')
-    expect(bootReadyCopy()).toBe('Hermes is ready')
+    expect(bootStepCopy('startingHermesDesktop')).toBe('Starting OPEN-VERSE…')
+    expect(bootReadyCopy()).toBe('OPEN-VERSE is ready')
   })
 
   it('keeps the shipped Desktop wording in native Electron', () => {
-    expect(bootStepCopy('startingHermesDesktop')).toBe('Starting Hermes Desktop…')
+    expect(bootStepCopy('startingHermesDesktop')).toBe('Starting OPEN-VERSE Desktop…')
     expect(bootStepCopy('startingDesktopConnection')).toBe('Starting desktop connection')
-    expect(bootReadyCopy()).toBe('Hermes Desktop is ready')
+    expect(bootReadyCopy()).toBe('OPEN-VERSE Desktop is ready')
   })
 
   it('keeps the Desktop wording under the Electron preload despite a stale Webapp global', () => {
     win.hermesDesktop = {}
     win.__HERMES_UI_SURFACE__ = 'webapp'
 
-    expect(bootStepCopy('startingHermesDesktop')).toBe('Starting Hermes Desktop…')
-    expect(bootReadyCopy()).toBe('Hermes Desktop is ready')
+    expect(bootStepCopy('startingHermesDesktop')).toBe('Starting OPEN-VERSE Desktop…')
+    expect(bootReadyCopy()).toBe('OPEN-VERSE Desktop is ready')
   })
 
   it('follows the host marker written after module import', () => {
-    expect(bootStepCopy('startingHermesDesktop')).toBe('Starting Hermes Desktop…')
+    expect(bootStepCopy('startingHermesDesktop')).toBe('Starting OPEN-VERSE Desktop…')
     document.documentElement.dataset.hermesDesktopHost = 'browser'
-    expect(bootStepCopy('startingHermesDesktop')).toBe('Starting Hermes…')
+    expect(bootStepCopy('startingHermesDesktop')).toBe('Starting OPEN-VERSE…')
   })
 
   it('leads the loading screen with the Desktop wording in native Electron', () => {

@@ -51,7 +51,7 @@ const refusalBody = (reason = 'insufficient_scope') =>
 // The serving gateway's relay marks its OWN refusals (webapp_relay_proxy.RELAY_REFUSAL_HEADER).
 const refused = (reason = 'insufficient_scope') =>
   new Response(refusalBody(reason), {
-    headers: { 'X-Hermes-Relay-Refusal': 'cloud_signin_required' },
+    headers: { 'X-OPEN-VERSE-Relay-Refusal': 'cloud_signin_required' },
     status: 409
   })
 

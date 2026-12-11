@@ -1208,7 +1208,7 @@
   display: none;
 }
 
-/* Hermes speaks first here: no user bubble sits above the opening assistant
+/* OPEN-VERSE speaks first here: no user bubble sits above the opening assistant
    turn, so the first painted row would press against the pane chrome. The
    utility class on the row pulls the top pad 0.5rem ABOVE the titlebar; give
    the air back, and only in this thread. */
@@ -2123,7 +2123,7 @@ body.guest-pointer-lock :is(webview, iframe) {
   letter-spacing: 0.08em;
 }
 
-/* The wing Hermes' own empty chat is titled with, in Figma's brand blue on every
+/* The wing OPEN-VERSE' own empty chat is titled with, in Figma's brand blue on every
    theme: it is a mark, not text, and its colour fringes are tuned to that blue.
    It is the catalog banner's drawing (catalog-discovery.css): the upright wing
    read as a luminance mask, laid on its side by Figma's 45° turn (Prod - Desktop
@@ -2136,7 +2136,7 @@ body.guest-pointer-lock :is(webview, iframe) {
   position: relative;
   /* The fringes dodge against the wing alone, never the surface behind it. */
   isolation: isolate;
-  color: #0000f2;
+  color: #1d4ed8;
   width: min(48rem, 100% - 1rem, 80vh);
   aspect-ratio: 1008.72 / 433.61;
   margin-inline: auto;

@@ -5,12 +5,12 @@ export { sshGatewayAttachErrorKind, withSshGatewayAttachKind } from '../../share
 
 import { GATEWAY_TICKET_PURPOSES, type GatewayEndpoint, type GatewayTicketPurpose } from './local-gateway'
 /**
- * Desktop's SSH connection to the remote host's own Hermes gateway: the host commands
+ * Desktop's SSH connection to the remote host's own OPEN-VERSE gateway: the host commands
  * `hermes gateway tickets --probe|--serve --json` and `hermes gateway attach [--start] --json`
  * (hermes_cli/gateway_runtime_tickets.py, hermes_cli/gateway_runtime_cli.py).
  *
  * - The probe runs once per connect. Only a definite answer that the host lacks it (the command
- *   ran and exited non-zero, as an older Hermes without `tickets` does, or answered without
+ *   ran and exited non-zero, as an older OPEN-VERSE without `tickets` does, or answered without
  *   protocol 1 and every ticket purpose Desktop mints) gets null, and the caller keeps today's
  *   private `serve --isolated` path. A probe that ends without an answer is retried, then fails
  *   the connect: it never selects the private serve.
@@ -64,7 +64,7 @@ export function probeAttemptBoundMs(timeoutMs: number): number {
   return timeoutMs + PROBE_LOCAL_MARGIN_MS
 }
 
-/** `attach --start` may prepare Hermes after an update before its gateway answers. */
+/** `attach --start` may prepare OPEN-VERSE after an update before its gateway answers. */
 export const ATTACH_TIMEOUT_MS = 90_000
 /** The remote `--timeout` is the local bound less this, so the verdict arrives before it. */
 const ATTACH_REMOTE_MARGIN_MS = 15_000
@@ -76,7 +76,7 @@ export const ATTACH_FOLLOW_UP_RESERVE_MS = 35_000
 const EXIT_MARKER = '__HERMES_DESKTOP_EXIT='
 
 export const SERVICE_SESSION_NOT_RUNNING =
-  "Hermes gateway is not running on that machine. Start Hermes from a normal (non-administrator) window on that machine's desktop."
+  "OPEN-VERSE gateway is not running on that machine. Start OPEN-VERSE from a normal (non-administrator) window on that machine's desktop."
 
 export interface GatewayTicketsProbe {
   protocol: number
@@ -137,7 +137,7 @@ function profileArgs(profile: string): string {
 
   // Leaving `--profile` off would also follow the saved active_profile: refuse a name that is not one.
   if (!pinned) {
-    throw attachError(`The remote Hermes profile '${String(profile).trim()}' is not a valid profile name. Select an existing remote profile.`, 'gateway-attach-refused', {}, { optOut: false })
+    throw attachError(`The remote OPEN-VERSE profile '${String(profile).trim()}' is not a valid profile name. Select an existing remote profile.`, 'gateway-attach-refused', {}, { optOut: false })
   }
 
   // backendProfileArg only passes a profile slug, so it needs no quoting.
@@ -191,7 +191,7 @@ export function probeCommand(hermes: RemoteHermesCommand, timeoutMs = PROBE_TIME
 
 /**
  * `hermes gateway tickets --probe --json`: the probe for a usable host, null for a host whose
- * Hermes definitely lacks it. A run that ends without an answer (timeout, dropped transport,
+ * OPEN-VERSE definitely lacks it. A run that ends without an answer (timeout, dropped transport,
  * killed CLI) is retried; if every attempt is indeterminate this throws
  * `gateway-probe-indeterminate`, so a slow host never gets a private serve beside its gateway.
  */
@@ -243,7 +243,7 @@ export async function probeSshGateway(
   }
 
   throw attachError(
-    `Could not tell whether Hermes on this host can attach Desktop to its gateway (${reason}). ` +
+    `Could not tell whether OPEN-VERSE on this host can attach Desktop to its gateway (${reason}). ` +
       'Desktop did not start a private session instead. Check the SSH connection and retry.',
     'gateway-probe-indeterminate'
   )
@@ -493,7 +493,7 @@ export async function connectSshGateway(deps: ConnectSshGatewayDeps): Promise<nu
   const attachTimeoutMs = Math.min(deps.attachTimeoutMs ?? ATTACH_TIMEOUT_MS, deadlineAt - now() - ATTACH_FOLLOW_UP_RESERVE_MS)
 
   if (attachTimeoutMs < ATTACH_MIN_MS) {
-    throw attachError('Hermes on this host took too long to answer before Desktop could attach. Retry the connection.', 'gateway-attach-retry')
+    throw attachError('OPEN-VERSE on this host took too long to answer before Desktop could attach. Retry the connection.', 'gateway-attach-retry')
   }
 
   const { endpoint } = await attachSshGateway(deps.ssh, deps.hermes, { profile: deps.profile, start, timeoutMs: attachTimeoutMs })

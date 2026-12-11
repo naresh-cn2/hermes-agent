@@ -1,5 +1,5 @@
 /**
- * HADESK-420 / #164243 & HADESK-380 / #164498: Hermes Market → Skills detail
+ * HADESK-420 / #164243 & HADESK-380 / #164498: OPEN-VERSE Market → Skills detail
  * dialog exposes a real working lock/unlock toggle (no inert lock glyph beside
  * Close) and opens the SKILL.md editor visibly inside the dialog viewport on
  * Edit click, even for a 250-line skill, across Dark/Light themes, Layer 2
@@ -183,7 +183,7 @@ async function verifyMarketDialogLockAndEdit(page: Page, usagePath: string, skil
 
 async function verifyAgentSkillsAndClassicList(page: Page, configPath: string) {
   // Agent → Skills (HADESK-380 Layer 2): save-on-change switch collection + "Find more" hand-off
-  // into agent-scoped Hermes Market for detail, lock toggle, and visible inline SKILL.md editor.
+  // into agent-scoped OPEN-VERSE Market for detail, lock toggle, and visible inline SKILL.md editor.
   await page.evaluate(() => {
     window.location.hash = '#/settings?agentProfile=default&panel=capabilities&tab=skills'
   })
@@ -269,7 +269,7 @@ async function verifyAgentSkillsAndClassicList(page: Page, configPath: string) {
   expect(classicBox!.y + classicBox!.height).toBeLessThanOrEqual(860)
 }
 
-test('Hermes Market skill detail toggles lock and opens SKILL.md editor visibly across themes, Agent Settings, and Classic', async () => {
+test('OPEN-VERSE Market skill detail toggles lock and opens SKILL.md editor visibly across themes, Agent Settings, and Classic', async () => {
   test.setTimeout(180_000)
 
   await withWebapp('market-skill-lock-edit', async (sandbox, _provider, browser) => {

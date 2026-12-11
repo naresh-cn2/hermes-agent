@@ -122,7 +122,7 @@ describe('status probe retries', () => {
   it('retries transient failures automatically with backoff and recovers when the backend answers', async () => {
     vi.useFakeTimers()
     vi.mocked(host.requestProfile)
-      .mockRejectedValueOnce(new Error('Hermes gateway unavailable'))
+      .mockRejectedValueOnce(new Error('OPEN-VERSE gateway unavailable'))
       .mockRejectedValueOnce(new Error('timeout'))
       .mockResolvedValueOnce(running)
 
@@ -148,7 +148,7 @@ describe('status probe retries', () => {
   it('stops retrying immediately on permanent -32601 method-not-found (including after a transient failure)', async () => {
     vi.useFakeTimers()
     vi.mocked(host.requestProfile)
-      .mockRejectedValueOnce(new Error('Hermes gateway unavailable'))
+      .mockRejectedValueOnce(new Error('OPEN-VERSE gateway unavailable'))
       .mockRejectedValueOnce(methodNotFound())
 
     const view = renderHook(() => useScreenPortalState(bot))

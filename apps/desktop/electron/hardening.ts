@@ -35,7 +35,7 @@ function dataUrlReadMaxBytesFromMb(maxMb) {
 const SAFE_ENV_SUFFIXES = new Set(['dist', 'example', 'sample', 'template'])
 const SENSITIVE_EXTENSIONS = new Set(['.kdbx', '.p12', '.pem', '.pfx'])
 
-// Credential stores under a Hermes home or a profile home, relative POSIX paths.
+// Credential stores under a OPEN-VERSE home or a profile home, relative POSIX paths.
 // Mirrors agent/file_safety.py _CREDENTIAL_FILE_NAMES / _READ_DENIED_DIRS (the
 // canonical read guard) plus hermes_cli/home_data_layout.py SECRET_CACHE_STORES.
 const HERMES_CREDENTIAL_FILES = new Set([
@@ -212,7 +212,7 @@ function encryptDesktopSecret(value, safeStorageApi, options: { allowPlainText?:
     }
 
     throw new Error(
-      'Secure token storage is unavailable (no OS keyring service was found), so Hermes Desktop cannot save remote gateway tokens. ' +
+      'Secure token storage is unavailable (no OS keyring service was found), so OPEN-VERSE Desktop cannot save remote gateway tokens. ' +
         'Either enable an OS keyring (e.g. GNOME Keyring or KWallet providing org.freedesktop.secrets) and try again, ' +
         shellMessages.plainTextStoragePrompt() +
         'or set HERMES_DESKTOP_REMOTE_URL and HERMES_DESKTOP_REMOTE_TOKEN in your environment.'
@@ -325,7 +325,7 @@ let hermesHomes: string[] = []
 const RELOCATED_STORES_TTL_MS = 1000
 let relocatedStoresCache: null | { at: number; stores: string[] } = null
 
-/** Register the Hermes home whose credential stores (and every profile's under
+/** Register the OPEN-VERSE home whose credential stores (and every profile's under
  *  `profiles/<name>/`) preview reads must refuse. Both the given spelling and
  *  its realpath are kept, since callers check the requested and the real path. */
 function setSensitiveHermesHome(hermesHome: null | string | undefined) {
@@ -408,7 +408,7 @@ function relocatedCredentialStores(): string[] {
 }
 
 function hermesCredentialStoreReason(normalized: string): null | string {
-  const reason = 'Hermes credential stores are blocked.'
+  const reason = 'OPEN-VERSE credential stores are blocked.'
 
   for (const home of hermesHomes) {
     const rel = credentialStoreRel(normalized, normalizeSensitivePath(home).replace(/\/+$/, ''))

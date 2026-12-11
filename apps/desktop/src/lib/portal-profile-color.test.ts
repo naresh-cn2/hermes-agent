@@ -5,8 +5,8 @@ import { PROFILE_SWATCHES, profileColor } from './profile-color'
 
 describe('portalAgentSwatch', () => {
   it('draws the default agent and unreadable colours in the brand blue mask', () => {
-    expect(portalAgentSwatch(null)).toMatchObject({ hue: '#0000f2', id: 'blue', solid: '#0000f2' })
-    expect(portalAgentSwatch('var(--accent)')).toMatchObject({ hue: '#0000f2', id: 'blue', solid: '#0000f2' })
+    expect(portalAgentSwatch(null)).toMatchObject({ hue: '#1d4ed8', id: 'blue', solid: '#1d4ed8' })
+    expect(portalAgentSwatch('var(--accent)')).toMatchObject({ hue: '#1d4ed8', id: 'blue', solid: '#1d4ed8' })
     expect(portalAgentSwatch('#808080').id).toBe('blue')
   })
 

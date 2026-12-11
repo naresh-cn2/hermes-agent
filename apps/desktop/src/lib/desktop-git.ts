@@ -31,7 +31,7 @@ export interface GitOwnerRoute {
 
 const windowApi: GitApi = <T>(path: string, body?: Record<string, unknown>) => {
   if (!window.hermesDesktop) {
-    throw new Error('Hermes Desktop bridge is unavailable')
+    throw new Error('OPEN-VERSE Desktop bridge is unavailable')
   }
 
   return hermesApi<T>(

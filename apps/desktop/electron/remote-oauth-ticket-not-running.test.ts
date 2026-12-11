@@ -16,5 +16,5 @@ it('a stopped Cloud machine keeps its own reason through the ticket mint', async
       }
     } as never)
   ).rejects.toBe(stopped)
-  expect(stopped.message).toBe('This Hermes Cloud machine is stopped. Start it in Hermes Cloud, then try again.')
+  expect(stopped.message).toBe('This OPEN-VERSE Cloud machine is stopped. Start it in OPEN-VERSE Cloud, then try again.')
 })

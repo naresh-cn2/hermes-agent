@@ -411,7 +411,7 @@ describe('Portal sidebar', () => {
     $selectedStoredSessionId.set('pinned')
     mount()
     const research = screen.getByRole('group', { name: /^Research ·/ })
-    const defaultAgent = screen.getByRole('group', { name: /^Hermes ·/ })
+    const defaultAgent = screen.getByRole('group', { name: /^OPEN-VERSE ·/ })
     expect(research.getAttribute('aria-current')).toBe('true')
     expect(defaultAgent.hasAttribute('aria-current')).toBe(false)
 
@@ -432,14 +432,14 @@ describe('Portal sidebar', () => {
     fireEvent.click(within(screen.getByRole('region', { name: 'Pinned' })).getByText('Pinned plan'))
     expect(resume).toHaveBeenCalledWith('pinned', expect.objectContaining({ profile: 'research' }))
 
-    const agentGroup = screen.getByRole('group', { name: /^Hermes ·/ })
+    const agentGroup = screen.getByRole('group', { name: /^OPEN-VERSE ·/ })
 
-    expect(within(agentGroup).getAllByRole('button', { name: 'Hermes' })).toHaveLength(1)
+    expect(within(agentGroup).getAllByRole('button', { name: 'OPEN-VERSE' })).toHaveLength(1)
     expect(within(research).getAllByRole('button', { name: 'Research' })).toHaveLength(1)
     expect(screen.queryByRole('button', { name: 'Bot Chat' })).toBeNull()
     expect(within(agentGroup).queryByText('Pinned plan')).toBeNull()
     expect(within(agentGroup).queryByText('Chats', { exact: true })).toBeNull()
-    expect(within(agentGroup).queryByLabelText('Agents: Hermes')).toBeNull()
+    expect(within(agentGroup).queryByLabelText('Agents: OPEN-VERSE')).toBeNull()
     expect(screen.getByLabelText('Agents: research')).toBeTruthy()
     fireEvent.click(screen.getByText('Regular chat'))
     expect(resume).toHaveBeenCalledWith('regular', expect.objectContaining({ profile: 'default' }))
@@ -588,7 +588,7 @@ describe('Portal sidebar', () => {
     $sessionProfilesTruncated.set({ default: true })
     const loadMore = vi.fn()
     mount({ onLoadMoreSessions: loadMore })
-    const hermes = () => screen.getByRole('group', { name: /^Hermes ·/ })
+    const hermes = () => screen.getByRole('group', { name: /^OPEN-VERSE ·/ })
 
     // The one Load more sits in the truncated agent's own list, not at the foot of the sidebar.
     expect(await screen.findAllByRole('button', { name: 'Load more' })).toHaveLength(1)
@@ -600,9 +600,9 @@ describe('Portal sidebar', () => {
     expect(loadMore).toHaveBeenCalledTimes(1)
 
     // A collapsed agent offers its Expand toggle, never paging.
-    fireEvent.click(screen.getByRole('button', { name: 'Collapse: Hermes' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse: OPEN-VERSE' }))
     expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Expand: Hermes' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand: OPEN-VERSE' }))
     expect(await within(hermes()).findByRole('button', { name: 'Load more' })).toBeTruthy()
   })
 
@@ -666,20 +666,20 @@ describe('Portal sidebar', () => {
     })
     const actions = renderHook(() => useSessionListActions({ profileScope: ALL_PROFILES }))
     mount({ onLoadMoreMessaging: actions.result.current.loadMoreMessagingForPlatform })
-    const hermes = () => screen.getByRole('group', { name: /^Hermes ·/ })
+    const hermes = () => screen.getByRole('group', { name: /^OPEN-VERSE ·/ })
     const research = () => screen.getByRole('group', { name: /^Research ·/ })
 
     // Which profile the unloaded Telegram chats belong to is not known yet: folding the agent whose
     // chat was loaded hands the pager to the agents still open.
     expect(await within(hermes()).findByRole('button', { name: 'Load more' })).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Collapse: Hermes' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse: OPEN-VERSE' }))
     expect(await within(research()).findByRole('button', { name: 'Load more' })).toBeTruthy()
 
     // A page reports each profile's share: the other Telegram chat is Research's, so its pager stays
-    // with Research even after Hermes opens again.
+    // with Research even after OPEN-VERSE opens again.
     fireEvent.click(within(research()).getByRole('button', { name: 'Load more' }))
     await waitFor(() => expect($messagingPlatformTotals.get()).toMatchObject({ 'research:telegram': 1 }))
-    fireEvent.click(screen.getByRole('button', { name: 'Expand: Hermes' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Expand: OPEN-VERSE' }))
     await waitFor(() =>
       expect(within(research()).getByRole('button', { name: 'Load more' }).hasAttribute('disabled')).toBe(false)
     )
@@ -689,7 +689,7 @@ describe('Portal sidebar', () => {
   it('offers Show less after a page only when folding would hide a chat', async () => {
     $sessionProfilesTruncated.set({ default: true })
     mount()
-    const hermes = () => screen.getByRole('group', { name: /^Hermes ·/ })
+    const hermes = () => screen.getByRole('group', { name: /^OPEN-VERSE ·/ })
 
     fireEvent.click(await within(hermes()).findByRole('button', { name: 'Load more' }))
     expect(within(hermes()).queryByRole('button', { name: 'Show less' })).toBeNull()
@@ -721,7 +721,7 @@ describe('Portal sidebar', () => {
     expect(within(idle).queryByRole('button', { name: /^(Collapse|Expand): Idle$/ })).toBeNull()
     // Research's only chat is pinned (lives in Pinned), so it shows no dead fold chevron either.
     expect(screen.queryByRole('button', { name: /^(Collapse|Expand): Research$/ })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Collapse: Hermes' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Collapse: OPEN-VERSE' })).toBeTruthy()
 
     act(() => $sessions.set([...$sessions.get(), makeSessionInfo({ id: 'first', title: 'First chat', profile: 'idle' })]))
     expect(within(idle).getByRole('button', { name: 'Collapse: Idle' })).toBeTruthy()
@@ -1169,7 +1169,7 @@ describe('Portal sidebar', () => {
     $sessions.set([...$sessions.get(), makeSessionInfo({ id: 'research-side', title: 'Research side', profile: 'research' })])
     mount()
     const research = screen.getByRole('button', { name: 'Collapse: Research', expanded: true })
-    const defaultAgent = screen.getByRole('button', { name: 'Collapse: Hermes', expanded: true })
+    const defaultAgent = screen.getByRole('button', { name: 'Collapse: OPEN-VERSE', expanded: true })
     fireEvent.click(research)
     fireEvent.click(screen.getByText('Regular chat'))
     act(() => {
@@ -1360,11 +1360,11 @@ describe('Portal sidebar', () => {
     })
     mount()
 
-    const agent = screen.getByRole('group', { name: 'Hermes · Alpha' })
+    const agent = screen.getByRole('group', { name: 'OPEN-VERSE · Alpha' })
     expect(within(agent).getByText('Served chat')).toBeTruthy()
     expect(screen.getAllByRole('group', { name: / · Alpha$/ })).toHaveLength(1)
 
-    fireEvent.click(within(agent).getByRole('button', { name: 'Collapse: Hermes' }))
+    fireEvent.click(within(agent).getByRole('button', { name: 'Collapse: OPEN-VERSE' }))
     expect($sidebarAgentExpanded.get()).toEqual({ [agentSidebarKey({ connectionId: 'alpha', profile: 'research' })]: false })
   })
 
@@ -1633,7 +1633,7 @@ describe('Portal sidebar', () => {
     mount()
 
     const pins = within(screen.getByRole('region', { name: 'Pinned' }))
-    const agent = within(screen.getByRole('group', { name: /^Hermes ·/ }))
+    const agent = within(screen.getByRole('group', { name: /^OPEN-VERSE ·/ }))
 
     // Pinned owns all four; the agent lists none of them, and still states all nine chats as its own.
     expect(pins.getAllByText(/^Pinned \d$/)).toHaveLength(4)
@@ -1692,7 +1692,7 @@ describe('Portal sidebar', () => {
     vi.spyOn(apiClient, 'hermesApi').mockResolvedValue({ results: [] })
     mount()
 
-    const agent = within(screen.getByRole('group', { name: /^Hermes ·/ }))
+    const agent = within(screen.getByRole('group', { name: /^OPEN-VERSE ·/ }))
     const pins = within(screen.getByRole('region', { name: 'Pinned' }))
 
     // Routine runs neither render nor spend the agent's rows: two chats, no folded "Show more".
@@ -1722,7 +1722,7 @@ describe('Portal sidebar', () => {
     vi.spyOn(apiClient, 'hermesApi').mockImplementation(() => new Promise<never>(() => {}))
     mount()
 
-    const agent = within(screen.getByRole('group', { name: /^Hermes ·/ }))
+    const agent = within(screen.getByRole('group', { name: /^OPEN-VERSE ·/ }))
     expect(agent.getByText('Archived chat')).toBeTruthy()
   })
 
@@ -1820,7 +1820,7 @@ describe('Portal sidebar', () => {
         .closest<HTMLElement>('[data-session-key]')!
 
     const unreadRow = row(/^Research ·/, 'Research note')
-    const regularRow = row(/^Hermes ·/, 'Regular chat')
+    const regularRow = row(/^OPEN-VERSE ·/, 'Regular chat')
 
     // HADESK-284: glyphs are decorative (`aria-hidden`) and the row's accessible name carries the state.
     expect(within(unreadRow).getByRole('button', { name: 'Research note, Finished — unread' })).toBeTruthy()
@@ -1919,7 +1919,7 @@ describe('Portal sidebar', () => {
     const heading = () => view.container.querySelector('[data-slot="gateway-group"]')
 
     // Collapse the local device heading (writes canonical ["gateway","local"]: false).
-    fireEvent.click(screen.getAllByRole('button', { name: 'Collapse agents for Hermes host' })[0]!)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Collapse agents for OPEN-VERSE host' })[0]!)
     expect(heading()?.getAttribute('data-open')).toBe('false')
 
     // Clicking the untagged pinned chat must re-expand the local device heading.

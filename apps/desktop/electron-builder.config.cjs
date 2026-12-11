@@ -5,7 +5,7 @@
 // how the two halves drift.
 //
 // A .cjs module (not JSON) so the variant is decided at require time:
-// HERMES_DESKTOP_VARIANT=light builds "Hermes Light". The whole config
+// HERMES_DESKTOP_VARIANT=light builds "OPEN-VERSE Light". The whole config
 // derives from that one flag.
 // @ts-check
 'use strict'
@@ -78,21 +78,39 @@ const artifactVersionPattern =
     ? artifactFileVersion(artifactVersionSource)
     : '${version}'
 
+// OPEN-VERSE ships its installers and its electron-updater feed from the
+// cn2-dev/open-verse-releases GitHub release. electron-updater's generic
+// provider resolves the feed file against this base — `latest.yml` (Windows),
+// `latest-mac.yml` (macOS) and `latest-linux.yml` (Linux) — and the release
+// workflow uploads the installers next to them, so the yml's relative artifact
+// paths resolve against the same directory.
+const OPEN_VERSE_RELEASE_BASE = (process.env.OPEN_VERSE_RELEASE_BASE_URL
+  || 'https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.0').replace(/\/+$/, '')
+
+/**
+ * The generic publish configuration for every platform: one flat release
+ * directory, one feed file per platform, no provider-specific API.
+ * @returns {{ provider: 'generic', url: string }[]}
+ */
+function openVersePublish() {
+  return [{ provider: 'generic', url: OPEN_VERSE_RELEASE_BASE }]
+}
+
+// Installer filenames are brand-literal — `OPEN-VERSE-2.0.0-win64-setup.exe`,
+// `OPEN-VERSE-2.0.0-arm64.dmg`, `OPEN-VERSE-2.0.0.AppImage` — because
+// `artifactNamePascal` is a channel-safe identifier ([A-Za-z0-9], no hyphen)
+// and cannot carry the brand. The Store prefix still keeps a Store archive
+// from colliding with the out-of-store artifact of the same tag and arch.
+const artifactBase = store ? 'Store-OPEN-VERSE' : light ? 'OPEN-VERSE-Light' : 'OPEN-VERSE'
+
 /** @typedef {import("app-builder-lib").Configuration} Configuration */
 
-const [owner, repo] = (process.env.GITHUB_REPOSITORY || 'NousResearch/hermes-agent').split('/')
-if (!owner || !repo) {
-  throw new Error(`invalid GITHUB_REPOSITORY ${process.env.GITHUB_REPOSITORY}`)
-}
 const electronVersion = require('./package.json').devDependencies.electron
 if (!/^\d+\.\d+\.\d+$/.test(electronVersion)) {
   throw new Error(`invalid electron version ${electronVersion} in package.json`)
 }
 
-const feedChannel = channel === 'canary' || channel === 'light-canary' ? 'canary' : 'stable'
-const macFeed = channelRequest ? null : feedContract.darwinFeed(feedChannel, light)
 const publicUrl = feedContract.feedBaseUrl(process.env.CLOUDFLARE_R2_PUBLIC_URL)
-const linuxFeed = channelRequest || light ? null : feedContract.linuxFeed(feedChannel, 'x64')
 const autoUpdateFeed = sideloadAutoUpdateFeed({
   tag: process.env.HERMES_PAYLOAD_TAG,
   store,
@@ -117,22 +135,14 @@ module.exports = {
   // A store build is archived, never served to a feed — prefix its artifact
   // so it can't collide with the out-of-store MSIX of the same tag/arch, and
   // the release pipeline can keep the two apart.
-  artifactName: `${store ? 'Store-' : ''}${artifactNamePascal}-${artifactVersionPattern}-\${os}-\${arch}.\${ext}`,
+  artifactName: `${artifactBase}-${artifactVersionPattern}-\${os}-\${arch}.\${ext}`,
   icon: 'assets/icon',
-  // The electron-updater feed. CI builds set CLOUDFLARE_R2_PUBLIC_URL (the R2
-  // public bucket / custom domain) and publish there — the feed yml, blockmaps
-  // and installers all live in the same flat R2 bucket, and electron-updater
-  // resolves the yml's relative artifact paths against it. Builds without the
-  // var (local, or a fork without the R2 vars) keep the github provider, which
-  // is exactly today's behavior. The store build has no feed at all (the Store
-  // owns its distribution and updates).
-  publish: channelRequest ? null : !channel
-    ? null
-    : [
-        publicUrl
-          ? { provider: 'generic', url: publicUrl, channel }
-          : { provider: 'github', owner, repo, channel }
-      ],
+  // The electron-updater feed. Every OPEN-VERSE build publishes to the flat
+  // cn2-dev/open-verse-releases release directory: the feed yml, the blockmaps
+  // and the installers all live side by side, and electron-updater resolves the
+  // yml's relative artifact paths against that base. The store build has no
+  // feed at all (the Store owns its distribution and updates).
+  publish: channelRequest ? null : !channel ? null : openVersePublish(),
   extraMetadata: {
     name: appNamePascal,
     // Electron bootstrap reads package.productName before main.ts. Keep the
@@ -183,10 +193,11 @@ module.exports = {
     // macOS 26 masks every icon into its own squircle: the layered Icon
     // Composer package lets the system do that with the ring following the
     // outline, while `assets/icon.icns` stays the artwork for macOS <= 15.
-    // electron-builder compiles `.icon` with actool >= 26 only, so hosts
-    // without Xcode 26 fall back to the .icns alone (see scripts/mac-icon.cjs);
-    // after-pack.mjs restores our full-resolution .icns either way.
+    // OPEN-VERSE ships the .icns alone (see scripts/mac-icon.cjs), so no
+    // OPEN-VERSE artwork can reach a macOS 26 bundle.
     icon: macIconResource(__dirname),
+    // OPEN-VERSE-2.0.0-arm64.dmg / OPEN-VERSE-2.0.0-arm64.zip
+    artifactName: `${artifactBase}-\${version}-\${arch}.\${ext}`,
     // The afterSign hook owns notarization, including keychain-profile builds.
     notarize: false,
     // Electron 44 no longer supports macOS 11 or 12.
@@ -196,8 +207,8 @@ module.exports = {
       ? [{ provider: 'generic', url: `${channelRequest.publicBase}/releases/darwin/stable/`, channel: 'stable' }]
       : channelRequest
       ? [{ provider: 'generic', url: `${channelRequest.publicBase}/releases/channel-builds/${channelRequest.buildId}/darwin/`, channel: 'latest' }]
-      : publicUrl && channel && macFeed
-      ? [{ provider: 'generic', url: `${publicUrl}/${macFeed.directory}/`, channel: macFeed.channel }]
+      : channel
+      ? openVersePublish()
       : null,
     category: 'public.app-category.developer-tools',
     extendInfo: {
@@ -240,17 +251,17 @@ module.exports = {
     shrink: false,
     // The volume icon defaults to the packager's icns, which is actool's 256px
     // fallback whenever `mac.icon` is the Icon Composer package. Ship our own
-    // drive-with-the-girl artwork instead (dmgbuild's badge option can only
+    // plate artwork instead (dmgbuild's badge option can only
     // paste onto the stock removable-drive icon). It lives in packaging/ with
     // the background so the `files` whitelist keeps it out of the app bundle.
     icon: 'packaging/dmg-volume.icns',
-    title: 'Hermes Agent Installer',
+    title: 'OPEN-VERSE Installer',
     // A prebuilt .tiff on purpose, not a PNG plus a @2x sibling: dmg-builder's
     // PNG path runs `tiffutil -cathidpicheck`, which on macOS 26 rewrites both
     // frames to 72 dpi and silently drops the 2x representation. A .tiff is
     // handed to dmgbuild untouched (dmg-builder/dist/dmgUtil.js), and living
     // outside assets/ keeps it out of the app bundle via the `files` whitelist.
-    background: 'packaging/nous-dmg-2b.tiff',
+    background: 'packaging/openverse-dmg.tiff',
     iconSize: 96,
     iconTextSize: 11,
     window: {
@@ -274,16 +285,36 @@ module.exports = {
   win: {
     executableName: windowsExecutableName,
     legalTrademarks: displayName,
-    target: ['msix'],
+    // NSIS, not MSIX: the shipped installer is a classic per-user setup
+    // executable that installs to a writable directory and can upgrade over an
+    // existing install in place.
+    target: ['nsis'],
+    // OPEN-VERSE-2.0.0-win64-setup.exe
+    artifactName: `${artifactBase}-\${version}-win64-setup.\${ext}`,
     // The updaters' relaunch waiter is PowerShell run outside the package. The
     // sealed payload's snapshot omits scripts/, so it ships as a resource
     // (RELAUNCH_WAITER_SCRIPT in electron/updater/relaunch-waiter.ts).
     extraResources: [
       { from: 'scripts/update-relaunch-waiter.ps1', to: 'update-relaunch-waiter.ps1' },
-      { from: 'scripts/stage-msix-update.ps1', to: 'stage-msix-update.ps1' },
       ...(autoUpdateFeed ? [{ from: 'build/Update.appinstaller', to: 'Update.appinstaller' }] : [])
     ],
     ...windowsSigning()
+  },
+  nsis: {
+    // An assisted installer: the user picks the directory and can create the
+    // shortcuts. perMachine is off, so an install needs no administrator rights.
+    oneClick: false,
+    perMachine: false,
+    allowToChangeInstallationDirectory: true,
+    createDesktopShortcut: true,
+    createStartMenuShortcut: true,
+    shortcutName: displayName,
+    uninstallDisplayName: displayName,
+    installerIcon: 'assets/icon.ico',
+    // The stale-app.asar cleanup: an install that upgrades over a release which
+    // shipped resources/app.asar must remove that archive, or Electron keeps
+    // booting the old main process out of it.
+    include: 'packaging/installer.nsh'
   },
   msix: {
     // A store build uses the Partner Center packaging identity (the Store
@@ -293,7 +324,7 @@ module.exports = {
     applicationId: appNamePascal,
     displayName,
     publisher: store ? mustStoreMsix(storeMsixWhenStore).publisher : OUT_OF_STORE_PUBLISHER,
-    publisherDisplayName: store ? mustStoreMsix(storeMsixWhenStore).publisherDisplayName : 'Nous Research',
+    publisherDisplayName: store ? mustStoreMsix(storeMsixWhenStore).publisherDisplayName : 'CN2 Inc.',
     // The native quad is the build time (scripts/msix-shared.mjs::nativeQuad),
     // baked into the manifest template, so the builder's own build-number
     // override would stamp a second, conflicting version.
@@ -315,7 +346,7 @@ module.exports = {
     customManifestPath: store ? 'build/store-msix-manifest.xml'
       : releaseBuild || channelRequest || appNamePascal !== artifactNamePascal
         ? 'build/msix-manifest.xml' : 'assets/msix-manifest.xml',
-    // Hermes state is deliberately shared with unpackaged CLI/gateway
+    // OPEN-VERSE state is deliberately shared with unpackaged CLI/gateway
     // processes. Pair the manifest's disabled virtualization properties with
     // the restricted capability that permits unvirtualized AppData/HKCU writes.
     capabilities: ['unvirtualizedResources'],
@@ -323,23 +354,20 @@ module.exports = {
   },
   linux: {
     category: 'Development',
-    maintainer: 'Nous Research <support@nousresearch.com>',
+    maintainer: 'CN2 Inc. <support@cn2.dev>',
     synopsis: light
-      ? 'Remote-only desktop client for Hermes Agent.'
-      : 'Native desktop shell for Hermes Agent.',
+      ? 'Remote-only desktop client for OPEN-VERSE.'
+      : 'Native desktop shell for OPEN-VERSE.',
     target: ['AppImage'],
+    // OPEN-VERSE-2.0.0.AppImage
+    artifactName: `${artifactBase}-\${version}.AppImage`,
+    executableName: 'open-verse',
     // The packaged AppImage updater reads the app-update.yml generated from this.
-    // Cloudflare R2 rejects multipart Range requests with HTTP 400, which otherwise
-    // forces electron-updater to fall back from ~10–25 MiB deltas to full 1.8+ GiB downloads.
-    publish: publicUrl && channel && linuxFeed
-      ? [
-          {
-            provider: 'generic',
-            url: `${publicUrl}/${linuxFeed.directory}/`,
-            channel: linuxFeed.channel,
-            useMultipleRangeRequest: false
-          }
-        ]
+    // The OPEN-VERSE release directory is a flat GitHub release: the installer,
+    // its blockmap and latest-linux.yml sit next to each other, so the yml's
+    // relative artifact paths resolve against the same base.
+    publish: channel
+      ? openVersePublish()
       : null
   }
 }

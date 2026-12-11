@@ -36,7 +36,7 @@ const NOTARY_TIMEOUT = `Error: HTTPError(statusCode: nil, error: Error Domain=NS
 const SWIFT_CONNECT_TIMEOUT = 'Error: HTTPClientError.connectTimeout'
 const CONNECTION_LOST = 'error is Error Domain=NSURLErrorDomain Code=-1005 "The network connection was lost."\nThe staple and validate action failed! Error 68.'
 const MISSING_TICKET = Object.assign(
-  new Error('CloudKit query for Hermes.dmg failed due to "Record not found".\nThe staple and validate action failed! Error 65.'),
+  new Error('CloudKit query for OPEN-VERSE.dmg failed due to "Record not found".\nThe staple and validate action failed! Error 65.'),
   { code: 65 }
 )
 
@@ -69,7 +69,7 @@ async function createBuilderFixture({
     projectDir: root,
     config: {
       appId: 'ai.hermes.fixture',
-      productName: 'Hermes Fixture',
+      productName: 'OPEN-VERSE Fixture',
       directories: { output: outDir },
       mac: {
         publish: [{ provider: 'generic', url: 'https://updates.example/releases/darwin/stable/', channel: 'stable' }]
@@ -116,7 +116,7 @@ async function createBuilderFixture({
 
 /** Sign the fixture's app through createMacSigner, as electron-builder does before afterSign and the DMG hook. */
 async function signAppWith(f, identity = IDENTITY_HASH) {
-  const appPath = path.join(f.outDir, 'Hermes Fixture.app')
+  const appPath = path.join(f.outDir, 'OPEN-VERSE Fixture.app')
   fs.mkdirSync(path.join(appPath, 'Contents', 'Resources', 'agent-payload'), { recursive: true })
   const signer = createMacSigner(
     { hardenedRuntime: true, entitlements: 'ent.plist', entitlementsInherit: 'ent.plist', ignore: () => false },
@@ -310,7 +310,7 @@ test('unsigned local builds skip outer DMG signing even when valid Developer ID 
 
 test('DMG reuses the exact identity and keychain recorded by createMacSigner when multiple certificates exist', async () => {
   const f = await createBuilderFixture()
-  const appPath = path.join(f.outDir, 'Hermes Fixture.app')
+  const appPath = path.join(f.outDir, 'OPEN-VERSE Fixture.app')
   fs.mkdirSync(path.join(appPath, 'Contents', 'Resources', 'agent-payload'), { recursive: true })
   const signer = createMacSigner(
     { hardenedRuntime: true, entitlements: 'ent.plist', entitlementsInherit: 'ent.plist', ignore: () => false },

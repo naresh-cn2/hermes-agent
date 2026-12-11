@@ -225,7 +225,7 @@ export function buildStampPayload(stamp, env = process.env, platform = process.p
   }
   const version = env.HERMES_PAYLOAD_VERSION || releaseVersion(env.HERMES_PAYLOAD_TAG) || null
   // The bundle's baked runtime defaults/clears, recorded as data so the smoke
-  // driver can predict the app's resolved Hermes home without reimplementing
+  // driver can predict the app's resolved OPEN-VERSE home without reimplementing
   // the banner. Only commit bundles carry one, but the field is harmless when
   // absent elsewhere.
   const bundleEnv = env.HERMES_BUNDLE_ENV_JSON ? validateBundleEnvironment(JSON.parse(env.HERMES_BUNDLE_ENV_JSON)) : undefined
@@ -258,8 +258,12 @@ export function buildStampPayload(stamp, env = process.env, platform = process.p
     '': 'self',
     bootstrap: 'self',
     store: 'microsoft-store',
-    // Linux bundles ship only an AppImage; the app falls back to external when it runs as anything else.
-    bundled: { win32: 'app-installer', darwin: 'electron-updater', linux: 'electron-updater' }[platform] || 'external',
+    // Every bundled desktop build updates through electron-updater: the
+    // Windows installer is an NSIS setup executable, so the updater installs
+    // the new version over the old one; macOS and Linux ship a zip / AppImage
+    // the updater can replace in place. The app falls back to external when
+    // it runs as anything else (a Linux bundle that is not an AppImage).
+    bundled: { win32: 'electron-updater', darwin: 'electron-updater', linux: 'electron-updater' }[platform] || 'external',
     light: platform === 'darwin' ? 'electron-updater' : 'external'
   }[variant]
   if (!updateMechanism) throw new Error(`Unknown desktop variant: ${variant}`)

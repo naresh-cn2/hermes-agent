@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- OPEN-VERSE Orbital Infinity mark for dark surfaces: the chrome loop
+       brightens to a pure white ramp so the emblem keeps its contrast on the
+       deep-space plate. Same design grid, same geometry as the light mark. -->
+  <defs>
+    <linearGradient id="ovChrome" x1="8" y1="12" x2="62" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#D4D4D8"/>
+    </linearGradient>
+    <linearGradient id="ovCrimson" x1="58" y1="12" x2="112" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB7185"/>
+      <stop offset="100%" stop-color="#E11D48"/>
+    </linearGradient>
+    <linearGradient id="ovOrbit" x1="10" y1="54" x2="110" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#818CF8"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(32 256) scale(8)">
+    <path d="M34 14C22 14 14 22 14 32C14 42 22 50 34 50C46 50 54 32 60 32" fill="none" stroke="url(#ovChrome)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M60 32C66 32 74 14 86 14C98 14 106 22 106 32C106 42 98 50 86 50C74 50 66 32 60 32" fill="none" stroke="url(#ovCrimson)" stroke-width="9" stroke-linecap="round"/>
+    <ellipse cx="60" cy="32" rx="52" ry="13" transform="rotate(-22 60 32)" fill="none" stroke="url(#ovOrbit)" stroke-width="3"/>
+    <circle cx="101" cy="14" r="3" fill="#FFFFFF"/>
+  </g>
+</svg>

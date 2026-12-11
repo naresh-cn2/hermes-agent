@@ -23,7 +23,7 @@ test.describe('onboarding with no provider configured', () => {
     fixture = await setupNoProvider()
 
     const guide = fixture.page.getByRole('dialog')
-    await expect(guide.getByRole('heading', { name: 'Set up Hermes' })).toBeVisible({ timeout: 90_000 })
+    await expect(guide.getByRole('heading', { name: 'Set up OPEN-VERSE' })).toBeVisible({ timeout: 90_000 })
     await guide.getByRole('button', { name: 'Continue', exact: true }).click()
     await expect(guide.getByRole('heading', { name: 'Choose a model', exact: true })).toBeVisible()
     await expect(guide.getByRole('button', { name: 'Finish setup', exact: true })).toBeDisabled()

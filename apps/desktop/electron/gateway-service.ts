@@ -13,7 +13,7 @@ export interface GatewayServiceRunResult {
   stderr: string
 }
 
-/** Runs one bounded `hermes <args>` client against this machine's Hermes. */
+/** Runs one bounded `hermes <args>` client against this machine's OPEN-VERSE. */
 export type GatewayServiceRunner = (
   args: string[],
   options: { label: string; timeoutMs: number }
@@ -26,7 +26,7 @@ export interface GatewayServiceBackend {
   shell?: boolean
 }
 
-/** An older `hermes` without `service-status`, or no local Hermes at all: never offer the toggle. */
+/** An older `hermes` without `service-status`, or no local OPEN-VERSE at all: never offer the toggle. */
 export const UNSUPPORTED_GATEWAY_SERVICE_STATUS: GatewayServiceStatus = Object.freeze({
   available: false,
   backend: null,
@@ -48,8 +48,8 @@ const DISABLE_ARGS = [...PROFILE_ARGS, 'uninstall', '--decline', '--keep-running
 const STATUS_TIMEOUT_MS = 20_000
 const CHANGE_TIMEOUT_MS = 90_000
 
-const HERMES_NOT_INSTALLED = 'Hermes is not installed on this computer'
-// The CLI's answer (exit 2) when it predates `gateway service-status`: Hermes' parser prints
+const HERMES_NOT_INSTALLED = 'OPEN-VERSE is not installed on this computer'
+// The CLI's answer (exit 2) when it predates `gateway service-status`: OPEN-VERSE' parser prints
 // "hermes gateway: 'service-status' is not a `hermes gateway` command."; stock argparse wording is kept
 // for builds older than that parser.
 const OLDER_CLI_STDERR = /'service-status' is not a `[^`]*` command|invalid choice|unrecognized arguments/i
@@ -144,7 +144,7 @@ export function createGatewayService(options: Options) {
   const broadcast = options.broadcast ?? broadcastToWindows
   let pending: Promise<unknown> = Promise.resolve()
 
-  /** Only a missing local Hermes or a CLI without `service-status` reads as unsupported. Timeouts,
+  /** Only a missing local OPEN-VERSE or a CLI without `service-status` reads as unsupported. Timeouts,
    *  spawn errors, other exits and malformed output throw, so Settings can offer Retry. */
   async function readStatus(): Promise<GatewayServiceStatus> {
     const label = 'hermes gateway service-status'
@@ -267,7 +267,7 @@ export function registerLocalGatewayService(options: {
   remoteRouteFor: (profile: string | undefined) => unknown
 }) {
   const run = gatewayServiceRunner({
-    // A bootstrap backend means Hermes is not installed yet; the runner reports that as unsupported.
+    // A bootstrap backend means OPEN-VERSE is not installed yet; the runner reports that as unsupported.
     resolveBackend: async args => {
       const backend = await options.resolveBackend(args)
 

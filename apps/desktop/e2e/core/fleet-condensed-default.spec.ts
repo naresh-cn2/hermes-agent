@@ -63,7 +63,7 @@ function writeConnectionsRegistry(userDataDir: string, url: string, token: strin
 const trigger = (page: Page) => page.locator('[data-slot="profile-rail"] [data-slot="profile-dropdown"]')
 
 /** The canonical `default` profile renders under its friendly name in both shells. */
-const DEFAULT_LABEL = /^(Hermes|default)$/
+const DEFAULT_LABEL = /^(OPEN-VERSE|default)$/
 
 async function openMenu(page: Page) {
   await expect(trigger(page), 'the fleet rail condensed to its menu').toBeVisible()

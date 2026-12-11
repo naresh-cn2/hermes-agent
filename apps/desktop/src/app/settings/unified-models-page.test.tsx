@@ -5,7 +5,7 @@ import { createRef } from 'react'
 import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as Hermes from '@/hermes'
+import type * as OpenVerse from '@/hermes'
 import { $shellChoice } from '@/store/shell-variant'
 import type { ConfigFieldSchema, HermesConfigRecord } from '@/types/hermes'
 
@@ -37,7 +37,7 @@ const schemaFields: Record<string, ConfigFieldSchema> = {
 }
 
 vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof Hermes>()),
+  ...(await importOriginal<typeof OpenVerse>()),
   getAuxiliaryModels: vi.fn(async () => ({
     main: { model: 'google/gemini-4-neon', provider: 'nous' },
     tasks: [

@@ -107,7 +107,7 @@ try {
   }
 
   if ($StagedPackageFullName) {
-    # Hermes has already quit: a registration that throws must still reach the descriptor fallback.
+    # OPEN-VERSE has already quit: a registration that throws must still reach the descriptor fallback.
     try { $registered = Register-StagedPackage $StagedPackageFullName }
     catch { Write-WaiterLog ('staged registration threw: ' + ($_ | Out-String).Trim()); $registered = $false }
     if (-not $registered) {

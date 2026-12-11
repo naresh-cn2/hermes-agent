@@ -32,7 +32,7 @@ const agent = {
   gateway: 'local',
   id: '["local","default"]',
   isPrimary: true,
-  label: 'Hermes',
+  label: 'OPEN-VERSE',
   profile: 'default'
 } as unknown as SimplifiedAgent
 

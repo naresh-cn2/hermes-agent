@@ -145,7 +145,7 @@ test('HADESK-460: Hidden agents unread clears after opening canonical Bot Chat o
       // Flow B: with another chat focused, a persisted hidden-agent marker surviving reload surfaces
       // Mark all as read and clears cleanly across reload.
       await page.getByRole('button', { name: 'New chat', exact: true }).click()
-      await expect(page.getByText('Welcome to Hermes')).toBeVisible({ timeout: 15_000 })
+      await expect(page.getByText('Welcome to OPEN-VERSE')).toBeVisible({ timeout: 15_000 })
 
       await page.evaluate(
         ({ botId, profile }) => {

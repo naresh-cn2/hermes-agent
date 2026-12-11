@@ -45,7 +45,7 @@ const OPTIONS: ModelOptionsResult = {
     {
       slug: 'nous',
       name: 'Nous',
-      models: ['Hermes-4.5'],
+      models: ['OPEN-VERSE-4.5'],
       authenticated: true
     }
   ]
@@ -133,7 +133,7 @@ describe('ModelPickerDialog download rows', () => {
     })
     renderPicker()
 
-    expect(await screen.findByText('Hermes-4.5')).toBeTruthy()
+    expect(await screen.findByText('OPEN-VERSE-4.5')).toBeTruthy()
     expect(screen.getByText('Qwen3.8 Flash Next (UD-Q4_K_XL)')).toBeTruthy()
     expect(screen.getByText('41%')).toBeTruthy()
   })
@@ -176,7 +176,7 @@ const WINDOW_USAGE = {
   ]
 }
 
-// The gateway's multipliers and basis, passed through by the backend (Hermes never computes them).
+// The gateway's multipliers and basis, passed through by the backend (OPEN-VERSE never computes them).
 const WINDOW_CHIPS = {
   usage_basis: 'example/model-d',
   usage_basis_name: 'Model D',

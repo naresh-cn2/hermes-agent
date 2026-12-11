@@ -28,7 +28,7 @@ describe('ownAppImage', () => {
       fs.symlinkSync(path.join(root, 'var-home'), path.join(root, 'home'))
       fs.symlinkSync(path.join(root, 'other'), path.join(root, 'elsewhere'))
       const exe = fs.realpathSync(path.join(mount, 'hermes'))
-      const appImage = '/home/u/Apps/Hermes.AppImage'
+      const appImage = '/home/u/Apps/OPEN-VERSE.AppImage'
 
       expect(ownAppImage(exe, { APPIMAGE: appImage, APPDIR: path.join(root, 'home', '.mount_HermesQ7x2Lp') })).toBe(
         appImage
@@ -58,7 +58,7 @@ describe('spawnRelaunch', () => {
     async () => {
       const saved = { ...process.env }
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-relaunch-fds-'))
-      const image = path.join(dir, 'Hermes.AppImage')
+      const image = path.join(dir, 'OPEN-VERSE.AppImage')
       const report = path.join(dir, 'fds')
       const held = path.join(dir, 'held')
       const events: string[] = []
@@ -136,7 +136,7 @@ describe('spawnRelaunch', () => {
       return { on: () => undefined, unref: () => undefined } as unknown as ChildProcess
     }) as typeof spawn)
     const mount = '/run/user/1000/.mount_HermesQ7x2Lp'
-    const image = '/home/u/Apps/Hermes.AppImage'
+    const image = '/home/u/Apps/OPEN-VERSE.AppImage'
 
     spawnRelaunch(
       image,
@@ -157,7 +157,7 @@ describe('spawnRelaunch', () => {
   // and uninstall unable to find the image file.
   it.skipIf(process.platform !== 'linux')('keeps APPDIR for an executable inside it', async () => {
     const appDir = path.join(os.tmpdir(), 'appimage_extracted_0123abcd')
-    const env: NodeJS.ProcessEnv = { APPDIR: appDir, APPIMAGE: '/apps/Hermes.AppImage', PATH: `${appDir}/usr/bin:/bin` }
+    const env: NodeJS.ProcessEnv = { APPDIR: appDir, APPIMAGE: '/apps/OPEN-VERSE.AppImage', PATH: `${appDir}/usr/bin:/bin` }
     const realSpawn = (await vi.importActual<typeof childProcess>('node:child_process')).spawn
     let childEnv: NodeJS.ProcessEnv | undefined
     vi.mocked(spawn).mockImplementationOnce((_file, _args, options) => {
@@ -188,7 +188,7 @@ describe('spawnRelaunch', () => {
 
         const env: NodeJS.ProcessEnv = {
           APPDIR: appDir,
-          APPIMAGE: '/apps/Hermes.AppImage',
+          APPIMAGE: '/apps/OPEN-VERSE.AppImage',
           PATH: `${appDir}/usr/bin:/bin`
         }
 
@@ -200,18 +200,18 @@ describe('spawnRelaunch', () => {
           return realSpawn('true', [], { stdio: 'pipe' })
         })
 
-        expect(ownAppImage(exe, env)).toBe('/apps/Hermes.AppImage')
+        expect(ownAppImage(exe, env)).toBe('/apps/OPEN-VERSE.AppImage')
         spawnRelaunch(exe, [], env).stdin!.end()
 
         expect(childEnv).toMatchObject(env)
-        expect(ownAppImage(exe, childEnv!)).toBe('/apps/Hermes.AppImage')
+        expect(ownAppImage(exe, childEnv!)).toBe('/apps/OPEN-VERSE.AppImage')
       } finally {
         fs.rmSync(root, { recursive: true, force: true })
       }
     }
   )
 
-  // Started from another app's AppImage (an AppImage terminal), Hermes inherits
+  // Started from another app's AppImage (an AppImage terminal), OPEN-VERSE inherits
   // that app's APPDIR/APPIMAGE and its mount on PATH and EDITOR; app.relaunch
   // kept them, so a restart must not strip half of that env.
   it.skipIf(process.platform !== 'linux')("keeps another app's AppImage env intact", async () => {
@@ -232,7 +232,7 @@ describe('spawnRelaunch', () => {
       return realSpawn('true', [], { stdio: 'pipe' })
     })
 
-    spawnRelaunch('/opt/Hermes/hermes', [], env).stdin!.end()
+    spawnRelaunch('/opt/OPEN-VERSE/hermes', [], env).stdin!.end()
 
     expect(childEnv).toEqual(env)
   })
@@ -273,7 +273,7 @@ describe('spawnRelaunch', () => {
 
 describe('mountFreeEnv', () => {
   const env = {
-    APPIMAGE: '/home/x/Hermes.AppImage',
+    APPIMAGE: '/home/x/OPEN-VERSE.AppImage',
     APPDIR: '/tmp/.mount_HermesAb12',
     LD_LIBRARY_PATH: '/tmp/.mount_HermesAb12/usr/lib',
     PATH: '/tmp/.mount_HermesAb12:/usr/bin'
@@ -293,13 +293,13 @@ describe('mountFreeEnv', () => {
         '/tmp/.mount_HermesAb12/hermes'
       )
     ).toEqual({
-      APPIMAGE: '/home/x/Hermes.AppImage',
+      APPIMAGE: '/home/x/OPEN-VERSE.AppImage',
       PATH: '/usr/bin'
     })
   })
 
   it('leaves a mount inherited from another AppImage alone', () => {
-    // A .deb Hermes started from a terminal AppImage inherits the terminal's APPIMAGE and APPDIR.
+    // A .deb OPEN-VERSE started from a terminal AppImage inherits the terminal's APPIMAGE and APPDIR.
     const terminal = {
       APPIMAGE: '/home/x/Term.AppImage',
       APPDIR: '/tmp/.mount_TermCd34',
@@ -307,7 +307,7 @@ describe('mountFreeEnv', () => {
       EDITOR: '/tmp/.mount_TermCd34/usr/bin/nvim'
     }
 
-    expect(mountFreeEnv(terminal, '/opt/Hermes/resources/agent-payload/bin/hermes', '/opt/Hermes/hermes')).toBe(
+    expect(mountFreeEnv(terminal, '/opt/OPEN-VERSE/resources/agent-payload/bin/hermes', '/opt/OPEN-VERSE/hermes')).toBe(
       terminal
     )
   })

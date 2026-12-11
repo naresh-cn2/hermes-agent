@@ -11,7 +11,7 @@ import { createCloudMachinesClient } from '@/lib/cloud-machines-client'
 type Api = <T>(request: HermesApiRequest) => Promise<T>
 
 /**
- * Hermes Cloud for the Webapp. Native Desktop lists cloud agents through its own portal browser
+ * OPEN-VERSE Cloud for the Webapp. Native Desktop lists cloud agents through its own portal browser
  * session; a browser tab has none, so the gateway serving it asks Nous Portal with its own sign-in
  * (`GET /api/cloud/agents`). Signing in to one agent is the serving gateway's saved-connection
  * OAuth, the flow Settings ▸ Gateway already runs here. `machines` is the renderer's REST client
@@ -49,7 +49,7 @@ export function createBrowserCloudBridge({
         return { baseUrl: dashboardUrl, connected: false }
       }
 
-      const label = new URL(dashboardUrl).hostname.split('.')[0] || 'Hermes Cloud'
+      const label = new URL(dashboardUrl).hostname.split('.')[0] || 'OPEN-VERSE Cloud'
       const result = await signInSavedConnection(api, relays, dashboardUrl, { kind: 'cloud', label })
 
       return { baseUrl: dashboardUrl, connected: result.connected, connectionId: result.connectionId }

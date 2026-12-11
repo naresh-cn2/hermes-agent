@@ -80,7 +80,7 @@ function mountedResources(root: string): string {
 
 /** An AppImage runtime stand-in: `--appimage-extract <pattern>` unpacks into ./squashfs-root, then runs `after`. */
 function fakeAppImage(root: string, resources: string, after = ''): string {
-  const appimage: string = path.join(root, `Hermes-${roots.length}-${Math.random().toString(36).slice(2)}.AppImage`)
+  const appimage: string = path.join(root, `OPEN-VERSE-${roots.length}-${Math.random().toString(36).slice(2)}.AppImage`)
 
   fs.writeFileSync(
     appimage,
@@ -122,7 +122,7 @@ function copyHost(root: string, resources: string, overrides: Partial<PayloadCop
 function fuseMountinfo(mountPoint: string): string {
   return [
     '22 1 259:2 / / rw,relatime shared:1 - ext4 /dev/nvme0n1p2 rw',
-    `640 22 0:77 / ${mountPoint.replace(/ /g, '\\040')} ro,nosuid,nodev,relatime shared:350 - fuse.Hermes.AppImage Hermes.AppImage ro,user_id=1000`
+    `640 22 0:77 / ${mountPoint.replace(/ /g, '\\040')} ro,nosuid,nodev,relatime shared:350 - fuse.OPEN-VERSE.AppImage OPEN-VERSE.AppImage ro,user_id=1000`
   ].join('\n')
 }
 
@@ -151,7 +151,7 @@ posix('only a payload on the AppImage FUSE mount is copied, into the XDG data ho
   const resources = '/tmp/.mount_Hermes Ab12/resources'
 
   const host = {
-    env: { APPIMAGE: '/home/u/Apps/Hermes.AppImage', XDG_DATA_HOME: '/data' },
+    env: { APPIMAGE: '/home/u/Apps/OPEN-VERSE.AppImage', XDG_DATA_HOME: '/data' },
     home: '/home/u',
     resourcesPath: resources,
     stamp: stamp(),
@@ -159,7 +159,7 @@ posix('only a payload on the AppImage FUSE mount is copied, into the XDG data ho
   }
 
   assert.deepEqual(payloadCopyPlan(host, fuseMountinfo('/tmp/.mount_Hermes Ab12')), {
-    appimage: '/home/u/Apps/Hermes.AppImage',
+    appimage: '/home/u/Apps/OPEN-VERSE.AppImage',
     source: path.join(resources, 'agent-payload'),
     root: '/data/hermes/bundles',
     key: payloadCopyKey(stamp())
@@ -182,7 +182,7 @@ test('installs that are not a mounted AppImage keep running the artifact payload
   const host = {
     platform: 'linux' as NodeJS.Platform,
     execPath: '/tmp/.mount_Hermes/hermes',
-    env: { APPIMAGE: '/home/u/Hermes.AppImage' },
+    env: { APPIMAGE: '/home/u/OPEN-VERSE.AppImage' },
     home: '/home/u',
     resourcesPath: '/tmp/.mount_Hermes/resources',
     stamp: stamp(),
@@ -198,8 +198,8 @@ test('installs that are not a mounted AppImage keep running the artifact payload
   for (const variant of [
     { ...host, platform: 'darwin' as NodeJS.Platform },
     { ...host, env: {} },
-    // A .deb Hermes started from a terminal AppImage inherits that image's APPIMAGE and APPDIR.
-    { ...host, execPath: '/opt/Hermes/hermes', env: { APPIMAGE: '/home/u/Term.AppImage', APPDIR: '/tmp/.mount_Term' } },
+    // A .deb OPEN-VERSE started from a terminal AppImage inherits that image's APPIMAGE and APPDIR.
+    { ...host, execPath: '/opt/OPEN-VERSE/hermes', env: { APPIMAGE: '/home/u/Term.AppImage', APPDIR: '/tmp/.mount_Term' } },
     { ...host, stamp: stamp({ payload: 'light' }) },
     { ...host, stamp: null }
   ]) {

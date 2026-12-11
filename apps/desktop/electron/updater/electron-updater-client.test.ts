@@ -13,7 +13,7 @@ import { createElectronUpdaterStrategy, type ElectronUpdaterClientDeps } from '.
 
 const deps = { channel: 'stable', light: false, feedBaseUrl: '' } as ElectronUpdaterClientDeps
 const mount = '/tmp/.mount_HermesAb12'
-const image = '/home/u/Applications/Hermes-0.99.0-linux-arm64.AppImage'
+const image = '/home/u/Applications/OPEN-VERSE-0.99.0-linux-arm64.AppImage'
 
 function select(platform: NodeJS.Platform, execPath: string, env: NodeJS.ProcessEnv) {
   const appImage = { mechanism: 'electron-updater' } as AppImageStrategy
@@ -45,7 +45,7 @@ describe('electron-updater strategy selection', () => {
   })
 
   it('keeps macOS on its own updater', () => {
-    const { strategy, createAppImage } = select('darwin', '/Applications/Hermes.app/Contents/MacOS/Hermes', {})
+    const { strategy, createAppImage } = select('darwin', '/Applications/OPEN-VERSE.app/Contents/MacOS/OPEN-VERSE', {})
     expect(strategy).toBe(mac)
     expect(createAppImage).not.toHaveBeenCalled()
   })

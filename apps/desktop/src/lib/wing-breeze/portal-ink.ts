@@ -7,8 +7,8 @@
  */
 import { useEffect, useState } from 'react'
 
-const FALLBACK_DARK = '#8585ff'
-const FALLBACK_LIGHT = '#0000f2'
+const FALLBACK_DARK = '#38bdf8'
+const FALLBACK_LIGHT = '#1d4ed8'
 
 /** The root attributes a colour change arrives on: mode, shell, accent pick, custom skin. */
 const INK_ATTRIBUTES = ['class', 'style', 'data-shell', 'data-portal-accent', 'data-custom-skin']

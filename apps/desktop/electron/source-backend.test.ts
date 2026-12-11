@@ -165,7 +165,7 @@ test.skipIf(process.platform === 'win32')(
           const port: number = (await waitForDashboardPort(child, 45_000)) as number
 
           const response: Response = await fetch(`http://127.0.0.1:${port}/api/health`, {
-            headers: { 'X-Hermes-Session-Token': token }
+            headers: { 'X-OPEN-VERSE-Session-Token': token }
           })
 
           assert.equal(response.status, 200, output)
@@ -194,7 +194,7 @@ test.skipIf(process.platform === 'win32')(
               encoding: 'utf8',
               timeout: 15_000
             }),
-            /Hermes/
+            /OPEN-VERSE/
           )
           assert.equal(fs.existsSync(poison), false)
         }

@@ -168,7 +168,7 @@ it('downloads a profile archive via authenticated POST without putting tokens in
     expect(init?.method).toBe('POST')
     expect(init?.credentials).toBe('same-origin')
     const headers = new Headers(init?.headers)
-    expect(headers.get('X-Hermes-Session-Token')).toBe('test-session')
+    expect(headers.get('X-OPEN-VERSE-Session-Token')).toBe('test-session')
     expect(headers.get('Content-Type')).toBe('application/json')
     expect(JSON.parse(String(init?.body))).toEqual({ extra_files: { 'desktop.json': '{"version":1}' } })
 
@@ -232,7 +232,7 @@ it('uses same-origin cookie auth on gated hosts and routes relayed profile downl
     const url = rawUrl as URL
     expect(url.pathname).toBe('/hermes/api/relay/remote-1/api/profiles/work/export/download')
     expect(init?.credentials).toBe('same-origin')
-    expect(new Headers(init?.headers).has('X-Hermes-Session-Token')).toBe(false)
+    expect(new Headers(init?.headers).has('X-OPEN-VERSE-Session-Token')).toBe(false)
   } finally {
     delete (window as Window & { __HERMES_UI_SURFACE__?: string }).__HERMES_UI_SURFACE__
     vi.unstubAllGlobals()

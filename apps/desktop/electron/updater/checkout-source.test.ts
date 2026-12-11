@@ -118,11 +118,11 @@ function channelRecord(channel: 'stable' | 'canary', sequence: number): FixtureR
     nextSequence: sequence + 1,
     identity: {
       token: 'b'.repeat(16),
-      displayName: channel === 'stable' ? 'Hermes Stable' : 'Hermes Canary',
-      appNamePascal: 'Hermes',
-      artifactNamePascal: 'Hermes',
-      appId: 'chat.nous.hermes',
-      msixAppIdWithOrg: 'NousResearch.Hermes',
+      displayName: channel === 'stable' ? 'OPEN-VERSE Stable' : 'OPEN-VERSE Canary',
+      appNamePascal: 'OpenVerse',
+      artifactNamePascal: 'OpenVerse',
+      appId: 'dev.cn2.openverse',
+      msixAppIdWithOrg: 'CN2.OpenVerse',
       cliName: 'hermes',
       windowsExecutableName: 'hermes'
     },
@@ -144,11 +144,11 @@ function buildManifest(
 ): FixtureManifest {
   const identity: FixtureIdentity = {
     token: 'b'.repeat(16),
-    displayName: channel === 'stable' ? 'Hermes Stable' : 'Hermes Canary',
-    appNamePascal: 'Hermes',
-    artifactNamePascal: 'Hermes',
-    appId: 'chat.nous.hermes',
-    msixAppIdWithOrg: 'NousResearch.Hermes',
+    displayName: channel === 'stable' ? 'OPEN-VERSE Stable' : 'OPEN-VERSE Canary',
+    appNamePascal: 'OpenVerse',
+    artifactNamePascal: 'OpenVerse',
+    appId: 'dev.cn2.openverse',
+    msixAppIdWithOrg: 'CN2.OpenVerse',
     cliName: 'hermes',
     windowsExecutableName: 'hermes'
   }
@@ -177,7 +177,7 @@ function buildManifest(
         platform: 'darwin',
         arch: 'arm64',
         variant: 'bundled',
-        identity: 'chat.nous.hermes',
+        identity: 'dev.cn2.openverse',
         version: releaseTagVersion(tag)!,
         teamId: 'TESTTEAM12',
         artifact: {
@@ -395,7 +395,7 @@ if not getattr(urllib.request, '_hermes_loopback', False):
       (command: string, args: string[], options: SpawnOptions): updaterProcess.UpdaterChild => {
         spawned.push({ command, args, options })
         // C2: a hand-off has started only once the script takes the Desktop's
-        // bridge marker in its own (live, foreign) name — do that here. Line 2
+        // bridge marker in its own (live, foreign) name â€” do that here. Line 2
         // echoes HERMES_UPDATE_STARTED_AT as posix.sh does; a fresh clock read
         // misses the Desktop's stamp whenever the spawn lands in the next second.
         fs.writeFileSync(markerPath(home), `${process.ppid}\n${options.env?.HERMES_UPDATE_STARTED_AT}\n`)

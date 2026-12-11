@@ -69,7 +69,7 @@ const keep = (reason: string, ...keys: string[]) => Object.fromEntries(keys.map(
 
 /** Redesign keys that keep a classic noun on purpose, grouped by why. */
 const REDESIGN_KEEPS: Record<string, string> = {
-  // A sign-in / auth "session" (and its token), not a Hermes conversation.
+  // A sign-in / auth "session" (and its token), not a OPEN-VERSE conversation.
   ...keep(
     'sign-in session',
     'boot.failure.remoteDescription',
@@ -217,7 +217,7 @@ const REDESIGN_ONLY_BASE = [
   'skills.inventoryScopeHint'
 ]
 
-// Words that exist only in the redesign (Machines names a Hermes gateway there): classic must not gain
+// Words that exist only in the redesign (Machines names a OPEN-VERSE gateway there): classic must not gain
 // them anywhere `main` did not have them.
 const REDESIGN_TERMS = /\b(routines?|library|machines?)\b/i
 
@@ -267,13 +267,13 @@ const CLASSIC_KEEPS: Record<string, string> = {
     'prompts.vaultUnlockDesc',
     'prompts.vaultSaveDesc'
   ),
-  // Hermes Cloud calls what it hosts "machines" in both shells: the product's own noun.
+  // OPEN-VERSE Cloud calls what it hosts "machines" in both shells: the product's own noun.
   ...keep(
-    'a Hermes Cloud machine, the product noun',
+    'a OPEN-VERSE Cloud machine, the product noun',
     'settings.connections.kindCloudDesc',
     'settings.connections.cloudAddHint'
   ),
-  // The login-service line is product-wide: the CLI installer and Hermes-Setup print the same words.
+  // The login-service line is product-wide: the CLI installer and OPEN-VERSE-Setup print the same words.
   'gatewayAutostart.tooltip': 'the shared "run in the background" copy, worded the same in every installer'
 }
 

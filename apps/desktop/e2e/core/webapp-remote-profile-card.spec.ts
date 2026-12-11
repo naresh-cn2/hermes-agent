@@ -307,7 +307,7 @@ test('remote-only profile card shows unpinned chats at rest while This device is
     // Switch active conversation back to Hub ("This device") before restoring Mini's archived
     // `agent-a` chat from Settings -> Sessions so we prove the restore PATCH + mutation-snapshot
     // route to Mini's relay even while "This device" is active.
-    const hubAgentGroup = page.getByRole('group', { name: 'Hermes · This device' })
+    const hubAgentGroup = page.getByRole('group', { name: 'OPEN-VERSE · This device' })
     await hubAgentGroup.getByRole('button', { name: /Hub Local Chat #055/ }).first().click()
     await expect(page.getByText('local reply 055').first()).toBeVisible({ timeout: 60_000 })
 

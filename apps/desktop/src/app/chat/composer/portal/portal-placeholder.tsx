@@ -178,7 +178,7 @@ interface PortalPlaceholderProps {
   animated: boolean
 }
 
-/** Visual only. The editor keeps `aria-label="Message Hermes"` and its own aria placeholder. */
+/** Visual only. The editor keeps `aria-label="Message OPEN-VERSE"` and its own aria placeholder. */
 export function PortalPlaceholder({ animated, leaving, phrase }: PortalPlaceholderProps) {
   return (
     <div

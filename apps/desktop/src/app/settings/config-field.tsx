@@ -21,7 +21,7 @@ export interface ConfigFieldProps {
   schema: ConfigFieldSchema
   value: unknown
   enumOptions?: string[]
-  /** A switch the machine running Hermes cannot honour; the caller explains why in the description. */
+  /** A switch the machine running OPEN-VERSE cannot honour; the caller explains why in the description. */
   disabled?: boolean
   /** Options listed but not selectable on that machine (shown dimmed). */
   disabledOptions?: readonly string[]

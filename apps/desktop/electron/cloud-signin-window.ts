@@ -1,7 +1,7 @@
 import type { BrowserWindow, IpcMain } from 'electron'
 
 /**
- * The Hermes Cloud "Sign in to Nous" button runs the Nous sign-in where it can run: the main window
+ * The OPEN-VERSE Cloud "Sign in to Nous" button runs the Nous sign-in where it can run: the main window
  * (only it mounts onboarding). A pop-out's prompt asks main for it; main queues the request, shows
  * the main window (recreating it like a dock `activate` when it was closed) and pokes it. The main
  * window's renderer takes the queued request when poked and once when it mounts, so a request made

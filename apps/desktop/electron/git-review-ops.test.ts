@@ -64,7 +64,7 @@ function makeRepo() {
   tempDirs.push(dir)
   execFileSync('git', ['init', '-q'], { cwd: dir })
   execFileSync('git', ['config', 'user.email', 'hermes-test@example.com'], { cwd: dir })
-  execFileSync('git', ['config', 'user.name', 'Hermes Test'], { cwd: dir })
+  execFileSync('git', ['config', 'user.name', 'OPEN-VERSE Test'], { cwd: dir })
   fs.writeFileSync(path.join(dir, 'tracked.txt'), 'tracked\n')
   execFileSync('git', ['add', 'tracked.txt'], { cwd: dir })
   execFileSync('git', ['commit', '-qm', 'initial'], { cwd: dir })
@@ -330,7 +330,7 @@ test.skipIf(process.platform === 'win32')(
       fs.mkdirSync(inner)
       git(dir, 'init', '-q')
       git(dir, 'config', 'user.email', 'hermes-test@example.com')
-      git(dir, 'config', 'user.name', 'Hermes Test')
+      git(dir, 'config', 'user.name', 'OPEN-VERSE Test')
       git(dir, 'config', 'core.worktree', '../inner')
       fs.writeFileSync(path.join(inner, 'tracked.txt'), 'tracked\n')
       git(inner, 'add', 'tracked.txt')
@@ -618,7 +618,7 @@ test.skipIf(process.platform === 'win32')(
     fs.mkdirSync(inner)
     git(dir, 'init', '-q')
     git(dir, 'config', 'user.email', 'hermes-test@example.com')
-    git(dir, 'config', 'user.name', 'Hermes Test')
+    git(dir, 'config', 'user.name', 'OPEN-VERSE Test')
     git(dir, 'config', 'core.worktree', '../inner')
     fs.writeFileSync(path.join(inner, 'tracked.txt'), 'tracked\n')
     git(inner, 'add', 'tracked.txt')
@@ -778,8 +778,8 @@ test.skipIf(process.platform === 'win32')(
     const signed = [
       `tree ${git(dir, 'rev-parse', 'HEAD^{tree}').trim()}`,
       `parent ${git(dir, 'rev-parse', 'HEAD').trim()}`,
-      'author Hermes Test <hermes-test@example.com> 1700000000 +0000',
-      'committer Hermes Test <hermes-test@example.com> 1700000000 +0000',
+      'author OPEN-VERSE Test <hermes-test@example.com> 1700000000 +0000',
+      'committer OPEN-VERSE Test <hermes-test@example.com> 1700000000 +0000',
       'gpgsig -----BEGIN PGP SIGNATURE-----',
       ' ',
       ' iQEzBAABCAAdFiEE',
@@ -869,7 +869,7 @@ test('gitFor accepts a Windows no-console host tuple with restricted characters'
       windowsGitHost: () => ({
         isWindows: true,
         pythonBin: String.raw`C:\Tools\python-3.14+build\python.exe`,
-        scriptPath: String.raw`C:\Hermes\hermes-no-console-git.py`
+        scriptPath: String.raw`C:\OPEN-VERSE\hermes-no-console-git.py`
       })
     }
   })

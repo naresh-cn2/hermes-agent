@@ -1,5 +1,5 @@
 /**
- * Foreground default-plugins preflight before spawning a local Hermes backend.
+ * Foreground default-plugins preflight before spawning a local OPEN-VERSE backend.
  *
  * Runs `<backend python/runtime> -m hermes_cli.default_plugins ensure --json --timeout <secs>`
  * (or `<launcher> --run-module hermes_cli.default_plugins ensure --json --timeout <secs>` for
@@ -566,7 +566,7 @@ const SETTLED_PREFLIGHT_EXIT_CODES = new Set([0])
  * preflight-before-ensure sequence without duplicating env assembly.
  *
  * Once a preflight in this app run settles, later starts (a reconnect re-running the
- * boot, each pooled profile dial) skip it: the defaults are installed for this Hermes,
+ * boot, each pooled profile dial) skip it: the defaults are installed for this OPEN-VERSE,
  * and a profile created later runs its own ensure. A gateway restart passes `recheck`.
  */
 export function createPreflightGatewayRunner<TResult>(deps: PreflightGatewayRunnerDeps<TResult>) {

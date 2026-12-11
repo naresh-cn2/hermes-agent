@@ -119,7 +119,7 @@ test('Webapp captures redacted browser client logs for getRecentLogs and Send Di
       }
 
       const bridgeSnapshot = await page.evaluate(async s => {
-        console.warn(`ws warn Authorization: Bearer ${s.bearer} X-Hermes-Session-Token: ${s.hdr}`)
+        console.warn(`ws warn Authorization: Bearer ${s.bearer} X-OPEN-VERSE-Session-Token: ${s.hdr}`)
         console.error(`fetch failed GET /api/ws?ticket=${s.apiTicket}&profile=work key=${s.sk}`)
 
         const rejectionEvent = new Event('unhandledrejection')
@@ -220,7 +220,7 @@ test('Webapp boot failure overlay reveals redacted captured browser logs on sepa
       })
 
       await page.goto(link)
-      const dialog = page.getByRole('dialog', { name: /Hermes couldn't start/i })
+      const dialog = page.getByRole('dialog', { name: /OPEN-VERSE couldn't start/i })
       await expect(dialog).toBeVisible({ timeout: 60_000 })
 
       const showLogsBtn = dialog.getByRole('button', { name: /show recent logs/i })

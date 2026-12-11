@@ -51,7 +51,7 @@ describe('useHostSupport', () => {
     const { result } = renderHook(() => useHostSupport(), { wrapper })
     await waitFor(() => expect(result.current.realBrowserProfile).toBe(false))
 
-    // Opened the browser once (its profile now exists), then switched back to Hermes within a minute.
+    // Opened the browser once (its profile now exists), then switched back to OPEN-VERSE within a minute.
     vi.mocked(getStatus).mockResolvedValue(statusWith({ real_browser_profile: true }))
     act(() => {
       focusManager.setFocused(false)

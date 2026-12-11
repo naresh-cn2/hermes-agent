@@ -117,7 +117,7 @@ describe('long running turns whose persisted prompt fell off the newest 120-row 
     })
 
     it('preserves and settles a running parallel tool from the stored assistant batch without duplicating it', () => {
-      // Stock Hermes persists assistant(tool_calls=[A, B]) before running tools
+      // Stock OPEN-VERSE persists assistant(tool_calls=[A, B]) before running tools
       // and writes role="tool" results after the batch finishes.
       const storedMidBatch: SessionMessage[] = [
         ...storedToolRound(40, 'call-40'),

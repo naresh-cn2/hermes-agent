@@ -1,5 +1,5 @@
 /**
- * The Welcome screen's "Hermes works in your browser too" nudge (HADESK-525): a cloud machine
+ * The Welcome screen's "OPEN-VERSE works in your browser too" nudge (HADESK-525): a cloud machine
  * connected in Desktop already serves the web app at its own address, so the nudge opens that
  * address in the person's own browser, where the machine's sign-in takes over.
  *
@@ -66,7 +66,7 @@ function activeCloudUrl(connection: HermesConnection | null): null | string {
 }
 
 /** A saved cloud machine: a cloud entry, a remote one cloud sync adopted (it keeps `kind: 'remote'`),
- *  or a remote one saved by hand at a Hermes Cloud address. */
+ *  or a remote one saved by hand at a OPEN-VERSE Cloud address. */
 function isSavedCloudMachine(entry: DesktopRegistryConnection): boolean {
   return (
     entry.kind === 'cloud' ||

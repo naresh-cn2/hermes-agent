@@ -1,6 +1,6 @@
 import { atom } from 'nanostores'
 
-/** Minimum drop (in visible-viewport CSS px, before pinch zoom and Hermes' UI
+/** Minimum drop (in visible-viewport CSS px, before pinch zoom and OPEN-VERSE' UI
  *  scale) from the width's unfocused baseline to treat a viewport shrink while
  *  focused in a text field as a raised virtual keyboard — safely above mobile URL-bar jitter (~56–90px) and below the
  *  smallest phone/tablet on-screen keyboard (~220px). */
@@ -180,7 +180,7 @@ export function installBrowserViewport(): () => void {
       return
     }
 
-    // Hermes' UI scale is CSS zoom on <html>, separate from pinch zoom.
+    // OPEN-VERSE' UI scale is CSS zoom on <html>, separate from pinch zoom.
     const zoom = Number.parseFloat(getComputedStyle(docEl).zoom) || 1
     const effectiveHeight = height / zoom
     const layoutMatchesVisual = Math.abs(viewport.height - window.innerHeight) < 1

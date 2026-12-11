@@ -286,7 +286,7 @@ test('Agent Settings artwork actions stay aligned without right-aligned wrapping
     try {
       const page = await context.newPage()
       await page.goto(webappLaunchLink(sandbox))
-      await expect(page.getByRole('navigation', { name: 'Hermes', exact: true })).toBeVisible({ timeout: 120_000 })
+      await expect(page.getByRole('navigation', { name: 'OPEN-VERSE', exact: true })).toBeVisible({ timeout: 120_000 })
 
       for (const mode of ['dark', 'light'] as const) {
         await openGeneralSettingsInMode(page, mode)

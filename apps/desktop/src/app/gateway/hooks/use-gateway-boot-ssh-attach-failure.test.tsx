@@ -38,7 +38,7 @@ const primaryConn = {
 
 // What ssh-gateway-attach.ts throws for an indeterminate probe (its own tests pin the text).
 const ATTACH_REASON =
-  'Could not tell whether Hermes on this host can attach Desktop to its gateway (the probe was killed (exit 137)). Desktop did not start a private session instead. Check the SSH connection and retry.\nTo connect without the host gateway, launch Desktop with --no-ssh-gateway-attach.'
+  'Could not tell whether OPEN-VERSE on this host can attach Desktop to its gateway (the probe was killed (exit 137)). Desktop did not start a private session instead. Check the SSH connection and retry.\nTo connect without the host gateway, launch Desktop with --no-ssh-gateway-attach.'
 
 const attachRejection = () =>
   new Error(
@@ -159,7 +159,7 @@ it('boot(): an SSH gateway attach failure across invoke() keeps its kind and rea
   expect($desktopBoot.get()).toMatchObject({ error: ATTACH_REASON, errorKind: 'gateway-probe-indeterminate' })
   expect(readableError(vi.mocked(notifyError).mock.calls[0][0], 'fallback').message).toBe(ATTACH_REASON)
 
-  const later = new Error('Hermes backend did not become ready: timeout')
+  const later = new Error('OPEN-VERSE backend did not become ready: timeout')
   desktop.getConnection.mockImplementation(async () => {
     throw later
   })

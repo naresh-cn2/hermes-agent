@@ -38,7 +38,7 @@ describe('usePortalVoiceMetrics', () => {
     expect(recordFeatureUse).toHaveBeenCalledWith('voice_read_aloud_played')
   })
 
-  it('does not count Talk-to-Hermes playback as Read Aloud', () => {
+  it('does not count Talk-to-OPEN-VERSE playback as Read Aloud', () => {
     renderHook(() => usePortalVoiceMetrics({ autoSpeak: false }))
 
     act(() => playback('voice-conversation', 'preparing', 8))

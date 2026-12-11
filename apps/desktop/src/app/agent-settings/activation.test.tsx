@@ -230,7 +230,7 @@ it('follows a renamed agent the window was only viewing without activating it', 
   await renameSettled()
 })
 
-// Every machine's default agent is "Hermes": another machine's agent page names it the
+// Every machine's default agent is "OPEN-VERSE": another machine's agent page names it the
 // way the Agents list does and says which machine it is on, before the user opens it.
 it("names another machine's agent and its machine before it is opened", () => {
   mount('/settings?agentProfile=default&connection=remote')

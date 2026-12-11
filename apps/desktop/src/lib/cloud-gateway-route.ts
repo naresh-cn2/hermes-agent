@@ -16,10 +16,10 @@ function answered(error: unknown): boolean {
 }
 
 /**
- * Native Desktop's Hermes Cloud transport: this computer's gateway, which holds the install's Nous
- * login, asked passively (Hermes Cloud never starts or installs a local runtime). There is no other
+ * Native Desktop's OPEN-VERSE Cloud transport: this computer's gateway, which holds the install's Nous
+ * login, asked passively (OPEN-VERSE Cloud never starts or installs a local runtime). There is no other
  * gateway to fall back to: one that does not answer is `no_gateway`, and one too old for the routes
- * says so itself (Desktop and its Hermes update separately).
+ * says so itself (Desktop and its OPEN-VERSE update separately).
  */
 export function toLocalGateway(api: Api): Api {
   return async <T>(request: HermesApiRequest): Promise<T> => {
@@ -32,7 +32,7 @@ export function toLocalGateway(api: Api): Api {
 
       const reason = error instanceof Error ? error.message : String(error ?? '')
 
-      throw new CloudRestError(NO_GATEWAY_CODE, reason || 'No Hermes gateway answered.', 0)
+      throw new CloudRestError(NO_GATEWAY_CODE, reason || 'No OPEN-VERSE gateway answered.', 0)
     }
   }
 }

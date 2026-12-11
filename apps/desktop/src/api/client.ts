@@ -35,7 +35,7 @@ import { DialReadiness, GATEWAY_NOT_CONNECTED_MESSAGE, remainingRequestBudget } 
 // /api/profiles runs list_profiles(), which does a recursive skill-tree walk
 // per profile — so the 15s default (DEFAULT_FETCH_TIMEOUT_MS in hardening.ts)
 // times out a backend that is alive-but-busy, surfacing as a spurious
-// "Timed out connecting to Hermes backend" that hangs the UI (#48504).
+// "Timed out connecting to OPEN-VERSE backend" that hangs the UI (#48504).
 //
 // Give the boot burst a generous per-call timeout instead of raising the
 // global default: interactive/runtime calls and the liveness poll (/api/status)
@@ -133,7 +133,7 @@ export type GatewaySessionWire = 'canonical' | 'legacy'
 /** The resolved connection a dial is for: where its backend runs. */
 export type GatewayDialTarget = Pick<HermesConnection, 'connectionId' | 'launcher' | 'mode' | 'profile' | 'sharedRemote'>
 
-/** Only a remote connection (URL, SSH, Hermes Cloud) reaches another machine; a plugin-launched
+/** Only a remote connection (URL, SSH, OPEN-VERSE Cloud) reaches another machine; a plugin-launched
  *  profile backend runs on this one. */
 export const reachesOtherMachine = (target: GatewayDialTarget) => target.mode === 'remote' && !target.launcher
 
@@ -504,7 +504,7 @@ export class HermesGateway extends JsonRpcGatewayClient {
       this.readiness.failDial(ready, error instanceof Error ? error : new Error(GATEWAY_NOT_CONNECTED_MESSAGE))
 
       if (generation === this.connectionGeneration) {
-        this.invalidate('Hermes gateway protocol negotiation failed')
+        this.invalidate('OPEN-VERSE gateway protocol negotiation failed')
       }
 
       throw error
@@ -757,7 +757,7 @@ export class HermesGateway extends JsonRpcGatewayClient {
 
   private requireConnectionGeneration(generation: number): void {
     if (generation !== this.connectionGeneration) {
-      throw new Error('Hermes gateway connection changed; reopen the session')
+      throw new Error('OPEN-VERSE gateway connection changed; reopen the session')
     }
   }
 
@@ -857,8 +857,8 @@ export class HermesGateway extends JsonRpcGatewayClient {
   }: Pick<GatewayClientOptions, 'workingSessionCount'> & { dialTarget?: () => GatewayDialTarget | null } = {}) {
     super({
       ...options,
-      closedErrorMessage: 'Hermes gateway connection closed',
-      connectErrorMessage: 'Could not connect to Hermes gateway',
+      closedErrorMessage: 'OPEN-VERSE gateway connection closed',
+      connectErrorMessage: 'Could not connect to OPEN-VERSE gateway',
       createRequestId: nextId => nextId,
       notConnectedErrorMessage: GATEWAY_NOT_CONNECTED_MESSAGE,
       // The channel already answered -32603; surface the crash in devtools like the dial-failure sink.
@@ -877,7 +877,7 @@ export class HermesGateway extends JsonRpcGatewayClient {
         console.error(`[gateway] error frame with no request id (code ${error.code ?? 'none'}): ${error.message}`),
       // The channel already answered -32601; note the missing registry in devtools.
       onUnhandledRequest: request =>
-        console.warn(`[gateway] Hermes Desktop has no server-request registry for ${request.method} (${request.id})`),
+        console.warn(`[gateway] OPEN-VERSE Desktop has no server-request registry for ${request.method} (${request.id})`),
       requestTimeoutMs: DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS,
       socketFactory: openGatewaySocket
     })
@@ -997,7 +997,7 @@ export function resolveOwnerNow(owner?: OwnerScope): ResolvedOwner {
  *  priority `profileScoped` gives explicit profiles (voice is user-driven). */
 const inFlightGetsByTransport = new WeakMap<object, Map<string, Promise<unknown>>>()
 
-/** Hermes Cloud machines whose socket is open now, as the gateway store reports them: one that is
+/** OPEN-VERSE Cloud machines whose socket is open now, as the gateway store reports them: one that is
  *  answering is not woken by a request. */
 const answeringCloudMachines = new Set<string>()
 
@@ -1015,7 +1015,7 @@ export function setConnectionAnswering(connectionId: null | string, answering: b
 }
 
 /**
- * The one place a renderer REST call is decided to be the user's or automatic, for a Hermes Cloud
+ * The one place a renderer REST call is decided to be the user's or automatic, for a OPEN-VERSE Cloud
  * machine (INTENT: user requests wake, background never does). It is the user's under the browser's
  * own user activation (a click or key press just now) or while that machine's socket is open (it
  * is answering, so nothing wakes); anything else — a hydrate after a gateway restart or reconnect,
@@ -1168,7 +1168,7 @@ export function hermesApi<T>(request: HermesApiRequest): Promise<T> {
 //     primary as global-remote, so the explicit pin is the ONLY way back to
 //     this machine (see apiRequestRegistryConnectionId in Electron main).
 //   `authHost` pins `local`/`default` to THIS machine's own default profile even under a remote
-//   override for `default`: the Nous auth host that mints Hermes Cloud passes, so the Cloud sign-in
+//   override for `default`: the Nous auth host that mints OPEN-VERSE Cloud passes, so the Cloud sign-in
 //   lands on the same login the mint reads (Electron main's nousAuthHostRequest).
 export type ProfileScope =
   | undefined

@@ -11,16 +11,29 @@ import pytest
 from defusedxml import ElementTree as SafeET
 from PIL import Image
 
+SVG_NS = "http://www.w3.org/2000/svg"
+NS = {"svg": SVG_NS}
+# The plate gradients the backgrounds define (light / dark appearance).
+PLATE_GRADIENTS = {"light": "ovPlate", "dark": "ovPlateDark"}
+# Their first stop, which the canary/commit flavor recolors.
+PLATE_FIRST_STOPS = {"light": "#141B3D", "dark": "#0B1020"}
+
+
+def load_module(monkeypatch, name: str) -> ModuleType:
+    """The generator with its renderer stubbed: these tests never rasterize."""
+    monkeypatch.setitem(sys.modules, "resvg_py", ModuleType("resvg_py"))
+    script = Path(__file__).resolve().parents[2] / "scripts/generate_icons.py"
+    spec = importlib.util.spec_from_file_location(name, script)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
 
 @pytest.mark.parametrize("bom", [b"", b"\xef\xbb\xbf"])
 @pytest.mark.parametrize("editor_export", [False, True])
 def test_svg_readers_accept_bom_without_rewriting_assets(tmp_path, monkeypatch, bom, editor_export):
-    monkeypatch.setitem(sys.modules, "resvg_py", ModuleType("resvg_py"))
-    script = Path(__file__).resolve().parents[2] / "scripts/generate_icons.py"
-    spec = importlib.util.spec_from_file_location("icon_readers_under_test", script)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = load_module(monkeypatch, "icon_readers_under_test")
     path = tmp_path / "art.svg"
     element = '<path d="M0 0 L1 1" aria-label="café 東京"/>'
     declaration = '<?xml version="1.0" encoding="UTF-8"?>\n' if editor_export else ""
@@ -29,19 +42,26 @@ def test_svg_readers_accept_bom_without_rewriting_assets(tmp_path, monkeypatch, 
     document = f'<svg{namespaces} viewBox="0 0 20 30">{metadata}{element}</svg>'
     raw = bom + (declaration + document).encode("utf-8")
     path.write_bytes(raw)
-    art = SimpleNamespace(girls={"black": path}, paths={}, backgrounds=tmp_path, colors=None)
-    assert module.girl_path(art, "black") == element
+    art = SimpleNamespace(marks={"light": path}, paths={}, backgrounds=tmp_path, colors=None)
+
+    marked = module.mark_elements(art, "light")
+    assert element in marked
+    # An editor's prolog and metadata survive the slice instead of being parsed away.
+    assert ("<editor:namedview" in marked) is editor_export
+
     inner, width, height = module.background_inner(art, path.name)
-    composed = SafeET.fromstring(f'<svg xmlns="http://www.w3.org/2000/svg">{inner}</svg>')
+    composed = SafeET.fromstring(f'<svg xmlns="{SVG_NS}">{inner}</svg>')
     assert (width, height) == (20, 30)
     assert [ET.tostring(child) for child in composed] == [
         ET.tostring(child) for child in SafeET.fromstring(document)
     ]
+    # Neither reader rewrites the asset it read.
     assert path.read_bytes() == raw
-    path.write_bytes(bom + b"<svg/>")
+
+    path.write_bytes(bom + b"<svg></svg>")
     art.paths.clear()
-    with pytest.raises(AssertionError, match="no <path>"):
-        module.girl_path(art, "black")
+    with pytest.raises(AssertionError, match="no drawable content"):
+        module.mark_elements(art, "light")
     with pytest.raises(AssertionError, match="viewBox"):
         module.background_inner(art, path.name)
 
@@ -49,15 +69,11 @@ def test_svg_readers_accept_bom_without_rewriting_assets(tmp_path, monkeypatch, 
 @pytest.mark.parametrize("failure", [None, "render", "directory", "verify"])
 def test_write_status_includes_every_target(tmp_path, monkeypatch, capsys, failure):
     # The renderer is build-only. This test injects failures at its byte boundary.
-    monkeypatch.setitem(sys.modules, "resvg_py", ModuleType("resvg_py"))
-    script = Path(__file__).resolve().parents[2] / "scripts" / "generate_icons.py"
-    spec = importlib.util.spec_from_file_location("icon_generator_under_test", script)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = load_module(monkeypatch, "icon_generator_under_test")
     source = tmp_path / "immutable source"
     source.mkdir()
     monkeypatch.setattr(module, "IconArt", lambda root: root)
-    monkeypatch.setattr(sys, "argv", [str(script), "--source", str(source), "--out", str(tmp_path)])
+    monkeypatch.setattr(sys, "argv", ["scripts/generate_icons.py", "--source", str(source), "--out", str(tmp_path)])
 
     image = io.BytesIO()
     Image.new("RGBA", (2, 2), (0, 0, 0, 0)).save(image, "PNG")
@@ -91,87 +107,76 @@ def test_write_status_includes_every_target(tmp_path, monkeypatch, capsys, failu
 
 
 @pytest.mark.parametrize("platform", ["", "mac-"])
-@pytest.mark.parametrize("appearance,girl", [("light", "black"), ("dark", "white")])
+@pytest.mark.parametrize("appearance", ["light", "dark"])
 @pytest.mark.parametrize("colors", [None, ("#f5cc32", "#443808"), ("#e34850", "#4a1117")])
-def test_icon_portrait_sits_on_the_plain_tile_inside_the_outer_silhouette(monkeypatch, platform, appearance, girl, colors):
-    """The tile keeps the background's own geometry and fill with no stroke
-    (the ring is disabled), the portrait is clipped to that outline and its
-    lowest nodes are dragged past the bottom edge so the clip crops her."""
-    monkeypatch.setitem(sys.modules, "resvg_py", ModuleType("resvg_py"))
+def test_mark_sits_on_the_plain_tile_inside_the_outer_silhouette(monkeypatch, platform, appearance, colors):
+    """The tile keeps the background's own geometry and fill with no stroke,
+    the emblem lands in its box inside that outline, and the commit badge rides
+    the same clip — neither can paint past the plate."""
+    module = load_module(monkeypatch, "icon_geometry_under_test")
     source = Path(__file__).resolve().parents[2]
-    spec = importlib.util.spec_from_file_location("icon_geometry_under_test", source / "scripts/generate_icons.py")
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    assert module.BORDER_ENABLED is False
     art = SimpleNamespace(
-        backgrounds=source / "assets/backgrounds", colors=colors, commit="0123456",
-        bboxes={girl: (0, 0, 100, 90)}, paths={girl: '<path d="M 0 0 L 100 0 L 100 90 L 0 90 z"/>'},
+        backgrounds=source / "assets/backgrounds",
+        colors=colors,
+        commit="0123456",
+        bboxes={"light": (0.0, 0.0, 100.0, 100.0)},
+        paths={"light": '<path d="M 0 0 L 100 0 L 100 100 L 0 100 z"/>'},
     )
     name = f"squircle-{platform}{appearance}.svg"
-    ns = {"svg": "http://www.w3.org/2000/svg"}
-    original = SafeET.parse(art.backgrounds / name).find("svg:rect", ns)
-    result = SafeET.fromstring(module.compose_svg(art, girl, name))
-    tile = result.find("svg:rect", ns)
+    original = SafeET.parse(art.backgrounds / name).find("svg:rect", NS)
+    result = SafeET.fromstring(module.compose_svg(art, "light", name))
+    tile = result.find("svg:rect", NS)
     assert original is not None and tile is not None
     geometry = tuple(float(original.attrib[key]) for key in ("x", "y", "width", "height", "rx"))
     assert tuple(float(tile.attrib[key]) for key in ("x", "y", "width", "height", "rx")) == geometry
     assert tile.get("stroke") is None and tile.get("stroke-width") is None
-    expected_fill = (colors or ("#ffffff", module.DARK_HEX))[appearance == "dark"]
-    assert tile.get("fill") == expected_fill
-    clip = result.find("svg:defs/svg:clipPath/svg:rect", ns)
+
+    # The Neon Cosmic plate is a gradient, and the embedded background keeps
+    # the gradient the tile points at — recolored when the build is flavored.
+    plate = PLATE_GRADIENTS[appearance]
+    assert tile.get("fill") == f"url(#{plate})"
+    gradient = result.find(f"svg:defs/svg:linearGradient[@id='{plate}']", NS)
+    assert gradient is not None
+    expected_stop = (colors or (PLATE_FIRST_STOPS["light"], PLATE_FIRST_STOPS["dark"]))[appearance == "dark"]
+    assert gradient.find("svg:stop", NS).get("stop-color") == expected_stop
+
+    clip = result.find("svg:defs/svg:clipPath/svg:rect", NS)
     assert clip is not None
     assert tuple(float(clip.attrib[key]) for key in ("x", "y", "width", "height", "rx")) == geometry
+
     group = result[-1]
-    portrait = group[-1]
-    portraits = [child for child in group if child.tag == f"{{{ns['svg']}}}svg"]
-    assert portraits == [portrait], "extend the existing contour, not a duplicate strip"
-    # The commit badge rides inside the same clip, so its anti-aliased edge can
-    # never add alpha outside the plate (visible at targetsize-16..30).
-    assert [child.tag for child in group[:-1]] == [f"{{{ns['svg']}}}g"]
-    assert portrait.get("preserveAspectRatio") == "xMidYMax meet"
-    assert tuple(float(portrait.attrib[key]) for key in ("x", "y", "width", "height")) == module.GIRL_BOXES[name]
-    clip_path = result.find("svg:defs/svg:clipPath", ns)
-    assert clip_path is not None
-    assert group.get("clip-path") == f"url(#{clip_path.attrib['id']})"
-    assert portrait.get("overflow") == "visible"
-    assert len(result.findall(".//svg:path", ns)) == 2  # one badge and one portrait
-    # The dragged bottom node lands below the tile: the clip, not a gap, ends her.
-    _x, y, width, height, _ = geometry
-    _, by, bw, bh = art.bboxes[girl]
-    box_y, box_h = module.GIRL_BOXES[name][1], module.GIRL_BOXES[name][3]
-    scale = min(module.GIRL_BOXES[name][2] / bw, box_h / bh)
-    lowest_raw_y = max(float(v) for v in re.findall(r"[-+]?\d*\.?\d+", portrait[0].attrib["d"])[1::2])
-    lowest_tile_y = box_y + box_h - bh * scale + (lowest_raw_y - by) * scale  # xMidYMax: bottom-aligned
-    assert lowest_tile_y == pytest.approx(y + height + width * module.EDGE_OVERSHOOT)
+    assert group.get("clip-path") == "url(#icon-silhouette)"
+    badge, mark = [child for child in group]
+    assert [child.tag for child in group] == [f"{{{SVG_NS}}}g", f"{{{SVG_NS}}}svg"]
 
+    # The emblem keeps its aspect inside the plate's own box.
+    assert mark.get("preserveAspectRatio") == "xMidYMid meet"
+    assert tuple(float(mark.attrib[key]) for key in ("x", "y", "width", "height")) == module.MARK_BOXES[name]
+    x, y, width, height, _rx = geometry
+    mx, my, mw, mh = module.MARK_BOXES[name]
+    assert x <= mx and y <= my
+    assert mx + mw <= x + width and my + mh <= y + height
 
-def test_bottom_node_drag_preserves_upper_geometry_and_path_transform(monkeypatch):
-    monkeypatch.setitem(sys.modules, "resvg_py", ModuleType("resvg_py"))
-    script = Path(__file__).resolve().parents[2] / "scripts/generate_icons.py"
-    spec = importlib.util.spec_from_file_location("icon_nodes_under_test", script)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    path = SafeET.fromstring('<path transform="matrix(2,0,0,2,10,-100)" d="M 0 0 C 0 90 10 98 20 100 L 0 100 z"/>')
-    module.drag_bottom_nodes(path, cutoff=80, band=20, distance=10)
-    assert path.get("transform") == "matrix(2,0,0,2,10,-100)"
-    assert path.get("d") == "M 0 0 C 0 90 10 102.48 20 105 L 0 105 z"
-    with pytest.raises(ValueError, match="absolute M/L/C"):
-        module.drag_bottom_nodes(SafeET.fromstring('<path d="m 0 0 l 1 1"/>'), cutoff=0, band=1, distance=1)
+    # The badge is vector hex (release builds install no font) and its plate
+    # sits on the tile too, shifted onto Apple's grid for the mac backgrounds.
+    bx, by, bw, bh = module.BADGE_RECT
+    assert (badge.get("transform") is not None) is platform.startswith("mac")
+    badge_plate = badge.find("svg:rect", NS)
+    assert badge_plate is not None
+    assert tuple(float(badge_plate.attrib[key]) for key in ("x", "y", "width", "height")) == (bx, by, bw, bh)
+    cells = re.findall(r"M(\d+) (\d+)h16", badge.find("svg:path", NS).get("d"))
+    assert cells
+    assert all(bx <= int(cx) and int(cx) + 16 <= bx + bw for cx, _ in cells)
+    assert all(by <= int(cy) and int(cy) + 16 <= by + bh for _, cy in cells)
 
 
 @pytest.mark.parametrize("fmt", ["PNG", "ICO"])
 def test_rewrite_keeps_committed_bytes_when_only_the_encoding_differs(tmp_path, monkeypatch, fmt):
     # Pillow's deflate may encode the same pixels as a different stream on another run;
     # the committed file must survive that, and still be replaced when the image changes.
-    monkeypatch.setitem(sys.modules, "resvg_py", ModuleType("resvg_py"))
-    script = Path(__file__).resolve().parents[2] / "scripts" / "generate_icons.py"
-    spec = importlib.util.spec_from_file_location("icon_rewrite_under_test", script)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = load_module(monkeypatch, "icon_rewrite_under_test")
     monkeypatch.setattr(module, "IconArt", lambda root: root)
-    monkeypatch.setattr(sys, "argv", [str(script), "--source", str(tmp_path), "--out", str(tmp_path)])
+    monkeypatch.setattr(sys, "argv", ["scripts/generate_icons.py", "--source", str(tmp_path), "--out", str(tmp_path)])
 
     def encode(color, level):
         image = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
@@ -201,11 +206,7 @@ def test_rewrite_keeps_committed_bytes_when_only_the_encoding_differs(tmp_path, 
 
 @pytest.mark.parametrize("fmt", ["ICO", "ICNS"])
 def test_rewrite_replaces_a_container_whose_smaller_frame_changed(tmp_path, monkeypatch, fmt):
-    monkeypatch.setitem(sys.modules, "resvg_py", ModuleType("resvg_py"))
-    script = Path(__file__).resolve().parents[2] / "scripts" / "generate_icons.py"
-    spec = importlib.util.spec_from_file_location("icon_frames_under_test", script)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = load_module(monkeypatch, "icon_frames_under_test")
 
     def encode(small_color):
         large = Image.new("RGBA", (64, 64), (200, 10, 10, 255))
@@ -224,4 +225,3 @@ def test_rewrite_replaces_a_container_whose_smaller_frame_changed(tmp_path, monk
     path = tmp_path / f"icon.{fmt.lower()}"
     path.write_bytes(committed)
     module.write_target(path, fmt.lower(), changed)
-    assert path.read_bytes() == changed

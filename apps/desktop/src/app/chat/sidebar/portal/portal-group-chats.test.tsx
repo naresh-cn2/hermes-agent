@@ -255,11 +255,11 @@ it('marks canonical group timestamps in the hover-swapped meta slot beside the a
   const updatedAt = Date.now() - 29 * 86400 * 1000
   vi.mocked(useGatewayGroupRooms).mockReturnValue([
     {
-      binding: { connectionId: 'local', profile: 'default', roomId: 'r-age', roomName: 'Hermes, developer' },
+      binding: { connectionId: 'local', profile: 'default', roomId: 'r-age', roomName: 'OPEN-VERSE, developer' },
       key: 'canonical:local:default:r-age',
       members: [],
-      name: 'Hermes, developer',
-      room: { room_id: 'r-age', name: 'Hermes, developer', members: [] },
+      name: 'OPEN-VERSE, developer',
+      room: { room_id: 'r-age', name: 'OPEN-VERSE, developer', members: [] },
       updatedAt
     }
   ])
@@ -283,7 +283,7 @@ it('swaps a Desktop group chat’s member count for the row ellipsis in the same
   vi.mocked(useGatewayGroupRooms).mockReturnValue([])
   $lastRoster.set(['one', 'two'].map(name => ({ connectionId: 'local', name })))
   $groupChats.set({
-    'Hermes, Testing': {
+    'OPEN-VERSE, Testing': {
       engine: 'desktop',
       log: [],
       members: [

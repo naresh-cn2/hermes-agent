@@ -97,7 +97,7 @@ type FakeJar = ReturnType<typeof fakeJar>
  * before its answer arrives.
  */
 function desktop(opts: {
-  /** False for an address that signs in with bearers only (a Hermes Cloud agent). */
+  /** False for an address that signs in with bearers only (a OPEN-VERSE Cloud agent). */
   cookieLoginAllowed?: boolean
   /** Another saved connection on this host keeps cookies in the same jar. */
   hostShared?: boolean

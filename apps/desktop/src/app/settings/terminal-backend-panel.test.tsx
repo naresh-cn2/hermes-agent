@@ -163,7 +163,7 @@ describe('TerminalBackendPanel', () => {
   })
 
   it('dims an unavailable backend and never selects it, while showing why', async () => {
-    const detail = 'Hermes runs inside a container with no Docker engine attached.'
+    const detail = 'OPEN-VERSE runs inside a container with no Docker engine attached.'
     const rows = backends().backends.map(row =>
       row.name === 'docker' ? { ...row, status: 'unavailable' as const, detail } : row
     )

@@ -8,7 +8,7 @@ const POLL_INTERVAL_MS = 250
 const POLL_ATTEMPTS = 40
 
 /**
- * The pending Hermes Cloud sign-in's authorize URL (for "browser didn't
+ * The pending OPEN-VERSE Cloud sign-in's authorize URL (for "browser didn't
  * open? copy the link"), or null until main has one. Shared by Settings →
  * Gateway and the boot-failure recovery card.
  */

@@ -1,6 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- app-icon background, macOS HIG grid, dark: #0d1117 rounded square (824x824, r=185.4)
-       centered in the 1024 canvas with 100px transparent margins, so the icon matches the
-       size of Apple-template neighbors in the Dock -->
-  <rect x="100" y="100" width="824" height="824" rx="185.4" fill="#0d1117"/>
+  <!-- OPEN-VERSE app-icon background, macOS HIG grid, dark appearance: the
+       deeper Neon Cosmic plate on Apple's 824x824 grid (r=185.4) centered in
+       the 1024 canvas with 100px transparent margins, so the icon matches the
+       size of Apple-template neighbors in the Dock. -->
+  <defs>
+    <linearGradient id="ovPlateDark" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1020"/>
+      <stop offset="55%" stop-color="#05070F"/>
+      <stop offset="100%" stop-color="#02030A"/>
+    </linearGradient>
+    <radialGradient id="ovNebulaDark" cx="0.24" cy="0.16" r="0.74">
+      <stop offset="0%" stop-color="#BE123C" stop-opacity="0.42"/>
+      <stop offset="58%" stop-color="#4C1D95" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#05070F" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ovRimDark" cx="0.84" cy="0.9" r="0.58">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#05070F" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185.4" fill="url(#ovPlateDark)"/>
+  <rect x="100" y="100" width="824" height="824" rx="185.4" fill="url(#ovNebulaDark)"/>
+  <rect x="100" y="100" width="824" height="824" rx="185.4" fill="url(#ovRimDark)"/>
 </svg>

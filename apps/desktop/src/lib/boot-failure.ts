@@ -62,7 +62,7 @@ function brandWing(): HTMLElement {
   wing.setAttribute('aria-hidden', 'true')
   Object.assign(wing.style, {
     aspectRatio: '1008.72 / 433.61',
-    color: '#0000f2',
+    color: '#1d4ed8',
     flexShrink: '0',
     isolation: 'isolate',
     margin: '0 0 24px',
@@ -103,7 +103,7 @@ export function showBootFailure(
   error: unknown,
   reload: (url?: string) => void = url => (url ? location.replace(url) : location.reload())
 ): void {
-  console.error('Hermes failed to load', error)
+  console.error('OPEN-VERSE failed to load', error)
 
   const root = document.getElementById('root')
 
@@ -141,7 +141,7 @@ export function showBootFailure(
 
   // English is intentional: i18n lives in the app graph that failed to load.
   const heading = document.createElement('h1')
-  heading.textContent = 'Hermes couldn’t load'
+  heading.textContent = 'OPEN-VERSE couldn’t load'
   heading.style.cssText = 'color: inherit; font-size: 1.125rem; font-weight: 600; margin: 0'
 
   const message = document.createElement('p')

@@ -1,7 +1,7 @@
-/* Nous plan blue stays vivid on the CTA; lift the icon/link ink on dark surfaces. */
+/* OPEN-VERSE plan blue stays vivid on the CTA; lift the icon/link ink on dark surfaces. */
 .free-plan-limit-card,
 .free-plan-limit-strip {
-  --plan-blue: #0000f2;
+  --plan-blue: #1d4ed8;
   --plan-accent: var(--plan-blue);
   --plan-ink: #000d53;
 }

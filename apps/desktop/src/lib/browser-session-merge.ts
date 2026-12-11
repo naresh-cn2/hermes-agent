@@ -563,7 +563,7 @@ async function fetchGatewaySessions(
   options: { passive: boolean; singleGateway?: boolean; timeoutMs?: number }
 ): Promise<unknown> {
   // Secondary reads strip the serving tab's ambient `profile` and always pass
-  // `passive: true` so sleeping Hermes Cloud machines stay asleep (409 ->
+  // `passive: true` so sleeping OPEN-VERSE Cloud machines stay asleep (409 ->
   // uncovered_connections). Primary and secondary gateways both fall back on
   // 404 to per-slice `/api/profiles/sessions` and legacy `/api/sessions` (capped
   // at 100 rows per page) so an older primary never discards healthy secondaries.
@@ -607,7 +607,7 @@ async function fetchGatewaySessions(
  * across the active gateway and every saved remote gateway so remote-only
  * profile cards populate at rest while "This device" is primary.
  *
- * Secondary reads always carry `passive: true` (`X-Hermes-Background: 1`) so
+ * Secondary reads always carry `passive: true` (`X-OPEN-VERSE-Background: 1`) so
  * sleeping Cloud machines return 409 without waking, and unreachable gateways
  * degrade into `uncovered_connections` rather than failing the sidebar load.
  */

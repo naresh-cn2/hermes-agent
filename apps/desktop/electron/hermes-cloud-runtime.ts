@@ -1,7 +1,7 @@
 /**
  * hermes-cloud-runtime.ts
  *
- * Hermes Cloud in the main process, built once by main.ts:
+ * OPEN-VERSE Cloud in the main process, built once by main.ts:
  *
  *   - the system-browser sign-in (client `hermes-desktop`, RFC 8252 loopback + PKCE) whose
  *     desktop token authenticates portal discovery and mints per-agent bearers by RFC 8693

@@ -148,7 +148,7 @@ export function shellPath(nativePath: string, platform: NodeJS.Platform): string
 const CUA_DRIVER_NAMES = ['cua-driver', 'cua-driver.exe']
 
 /**
- * The newest PM install under a Hermes tools dir, else cua-driver on PATH. The pinned PM copy
+ * The newest PM install under a OPEN-VERSE tools dir, else cua-driver on PATH. The pinned PM copy
  * wins, as it does for the backend's own driver (`resolve_cua_driver_cmd`): a stale driver left
  * on PATH (`~/.local/bin`) may predate the runtime contract the backend speaks.
  */

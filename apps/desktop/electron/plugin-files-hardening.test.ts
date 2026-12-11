@@ -119,7 +119,7 @@ describe('only plain files', () => {
     ).toMatchObject({ ok: false, error: 'not-a-file' })
   })
 
-  it.runIf(posix)('refuses a hard link, which may be a second name for Hermes data', async () => {
+  it.runIf(posix)('refuses a hard link, which may be a second name for OPEN-VERSE data', async () => {
     const id = await grantVault()
     fs.linkSync(path.join(hermesHome, 'config.yaml'), path.join(vault, 'notes', 'c.md'))
 
@@ -153,7 +153,7 @@ describe('a swap between the check and the open is refused', () => {
     }) as never)
   }
 
-  it.runIf(posix)('a parent folder swapped for a link into the Hermes home: no file lands there', async () => {
+  it.runIf(posix)('a parent folder swapped for a link into the OPEN-VERSE home: no file lands there', async () => {
     const id = await grantVault()
     const sub = path.join(vault, 'sub')
     fs.mkdirSync(sub)
@@ -164,7 +164,7 @@ describe('a swap between the check and the open is refused', () => {
     })
 
     // Refused either as outside the folder or, when the swap lands before the
-    // identity check, as Hermes data.
+    // identity check, as OPEN-VERSE data.
     expect(
       ((await files.run('plexus', { op: 'writeText', folder: id, path: 'sub/pwn.txt', text: 'pwned' })) as { error?: string })
         .error
@@ -172,7 +172,7 @@ describe('a swap between the check and the open is refused', () => {
     expect(fs.existsSync(path.join(hermesHome, 'pwn.txt'))).toBe(false)
   })
 
-  it.runIf(posix)('a checked file swapped for a link to Hermes data is not read or written', async () => {
+  it.runIf(posix)('a checked file swapped for a link to OPEN-VERSE data is not read or written', async () => {
     const id = await grantVault()
     const note = path.join(vault, 'notes', 'a.md')
 
@@ -218,7 +218,7 @@ describe('a swap before the final look is refused too', () => {
     }) as never)
   }
 
-  it.runIf(posix)('a checked file swapped for a link to Hermes data: not read, not written', async () => {
+  it.runIf(posix)('a checked file swapped for a link to OPEN-VERSE data: not read, not written', async () => {
     const id = await grantVault()
     const note = path.join(vault, 'notes', 'a.md')
 
@@ -244,7 +244,7 @@ describe('a swap before the final look is refused too', () => {
     expect(fs.readFileSync(path.join(hermesHome, 'config.yaml'), 'utf8')).toBe('model: secret-config\n')
   })
 
-  it.runIf(posix)('a parent folder swapped for a link into the Hermes home: not read, not written', async () => {
+  it.runIf(posix)('a parent folder swapped for a link into the OPEN-VERSE home: not read, not written', async () => {
     const id = await grantVault()
     fs.writeFileSync(path.join(hermesHome, 'a.md'), 'hermes-secret\n')
     const notes = path.join(vault, 'notes')
@@ -274,9 +274,9 @@ describe('a swap before the final look is refused too', () => {
 })
 
 describe('rename, trash and list after a parent swap', () => {
-  // Another process swaps `notes` for a link into the Hermes home right after
+  // Another process swaps `notes` for a link into the OPEN-VERSE home right after
   // `resolve` finished (its last look is the second lstat of the entry): the
-  // op must not act on the Hermes home.
+  // op must not act on the OPEN-VERSE home.
   const swapParentAfterResolve = (entry: string, notes: string) => {
     const original = fs.promises.lstat.bind(fs.promises) as (target: fs.PathLike) => Promise<fs.Stats>
     let seen = 0
@@ -297,7 +297,7 @@ describe('rename, trash and list after a parent swap', () => {
     fs.writeFileSync(path.join(hermesHome, 'a.md'), 'hermes-file\n')
   })
 
-  it.runIf(posix)('rename does not move a Hermes file', async () => {
+  it.runIf(posix)('rename does not move a OPEN-VERSE file', async () => {
     const id = await grantVault()
     const notes = path.join(vault, 'notes')
     swapParentAfterResolve(path.join(notes, 'a.md'), notes)
@@ -361,7 +361,7 @@ describe('rename, trash and list after a parent swap', () => {
     expect(fs.readFileSync(path.join(hermesHome, 'b.md'), 'utf8')).toBe('hermes-file\n')
   })
 
-  it.runIf(posix)('trash does not remove a Hermes file', async () => {
+  it.runIf(posix)('trash does not remove a OPEN-VERSE file', async () => {
     const id = await grantVault()
     const notes = path.join(vault, 'notes')
     swapParentAfterResolve(path.join(notes, 'a.md'), notes)
@@ -370,7 +370,7 @@ describe('rename, trash and list after a parent swap', () => {
     expect(fs.readFileSync(path.join(hermesHome, 'a.md'), 'utf8')).toBe('hermes-file\n')
   })
 
-  it.runIf(posix)('list does not return the Hermes home', async () => {
+  it.runIf(posix)('list does not return the OPEN-VERSE home', async () => {
     const id = await grantVault()
     const sub = path.join(vault, 'notes', 'sub')
     fs.mkdirSync(sub)
@@ -385,8 +385,8 @@ describe('rename, trash and list after a parent swap', () => {
   })
 })
 
-describe('Hermes data mounted inside a granted folder', () => {
-  // Stands in for a bind mount of the Hermes home at Vault/mounted (present
+describe('OPEN-VERSE data mounted inside a granted folder', () => {
+  // Stands in for a bind mount of the OPEN-VERSE home at Vault/mounted (present
   // before the grant or added after): same filesystem identity, inside path.
   it('refuses every op under it', async () => {
     const mounted = path.join(vault, 'mounted')

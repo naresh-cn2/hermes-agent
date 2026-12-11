@@ -49,7 +49,7 @@ describe('ComposerWorkspaceControls', () => {
     $projectTree.set([
       {
         id: 'proj-1',
-        label: 'Hermes Desktop',
+        label: 'OPEN-VERSE Desktop',
         path: '/home/user/hermes-desktop',
         repos: [],
         sessionCount: 3
@@ -87,7 +87,7 @@ describe('ComposerWorkspaceControls', () => {
     )
 
     const trigger = screen.getByTestId('composer-project-pill')
-    expect(trigger.textContent).toContain('Hermes Desktop')
+    expect(trigger.textContent).toContain('OPEN-VERSE Desktop')
 
     fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false })
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Docs Site' }))
@@ -114,11 +114,11 @@ describe('ComposerWorkspaceControls', () => {
 
     fireEvent.pointerDown(screen.getByTestId('composer-project-pill'), { button: 0, ctrlKey: false })
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Rename…' }))
-    expect(openProjectRename).toHaveBeenCalledWith({ id: 'proj-1', name: 'Hermes Desktop' })
+    expect(openProjectRename).toHaveBeenCalledWith({ id: 'proj-1', name: 'OPEN-VERSE Desktop' })
 
     fireEvent.pointerDown(screen.getByTestId('composer-project-pill'), { button: 0, ctrlKey: false })
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Add folder' }))
-    expect(openProjectAddFolder).toHaveBeenCalledWith({ id: 'proj-1', name: 'Hermes Desktop' })
+    expect(openProjectAddFolder).toHaveBeenCalledWith({ id: 'proj-1', name: 'OPEN-VERSE Desktop' })
   })
 
   it('lazily refreshes the project tree and triggers repo discovery on open when empty', async () => {
@@ -166,7 +166,7 @@ describe('ComposerWorkspaceControls', () => {
     $projectTree.set([
       {
         id: 'proj-1',
-        label: 'Hermes Desktop',
+        label: 'OPEN-VERSE Desktop',
         path: '/home/user/hermes-desktop',
         repos: [
           {
@@ -196,7 +196,7 @@ describe('ComposerWorkspaceControls', () => {
     )
 
     fireEvent.pointerDown(screen.getByTestId('composer-project-pill'), { button: 0, ctrlKey: false })
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Hermes Desktop' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'OPEN-VERSE Desktop' }))
     await waitFor(() => expect(onChangeCwd).toHaveBeenCalledWith('/home/user/hermes-desktop', 'sess-1'))
 
     rerender(
@@ -209,7 +209,7 @@ describe('ComposerWorkspaceControls', () => {
       />
     )
     fireEvent.pointerDown(screen.getByTestId('composer-project-pill'), { button: 0, ctrlKey: false })
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Hermes Desktop' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'OPEN-VERSE Desktop' }))
     expect(onChangeCwd).toHaveBeenCalledTimes(1)
   })
 })

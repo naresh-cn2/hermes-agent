@@ -235,7 +235,7 @@ export function BootFailureOverlay() {
   // to the full Settings page (keeps the user on the recovery surface, no z-index
   // juggling, no second connection form to maintain).
   const [view, setView] = useState<RecoveryView>('recovery')
-  // A Hermes Cloud browser sign-in started from this card is pending.
+  // A OPEN-VERSE Cloud browser sign-in started from this card is pending.
   const [cloudBrowserPending, setCloudBrowserPending] = useState(false)
   // Dismissal hides the modal only. The latched boot error stays so recovery
   // can return, and a later clear or a different error shows the overlay again.
@@ -410,7 +410,7 @@ export function BootFailureOverlay() {
   }
 
   // Clear this gateway's stale auth first, then re-establish it through the
-  // connection's owning login flow. Hermes Cloud reuses its desktop session
+  // connection's owning login flow. OPEN-VERSE Cloud reuses its desktop session
   // (browser sign-in only when absent) and the per-agent token exchange;
   // generic remote gateways use native/embedded OAuth.
   // Reload after success so boot mints a fresh ticket against the new session.

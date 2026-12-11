@@ -47,7 +47,7 @@ describe('requestModelOptions', () => {
     const restPayload = {
       model: 'profile-default',
       provider: 'openai-codex',
-      providers: [{ models: ['hermes-local'], name: 'Hermes Local vLLM', slug: 'hermes-local' }]
+      providers: [{ models: ['hermes-local'], name: 'OPEN-VERSE Local vLLM', slug: 'hermes-local' }]
     }
 
     const gateway = {
@@ -69,7 +69,7 @@ describe('requestModelOptions', () => {
     const restPayload = {
       model: 'hermes-local',
       provider: 'hermes-local',
-      providers: [{ models: ['hermes-local'], name: 'Hermes Local vLLM', slug: 'hermes-local' }]
+      providers: [{ models: ['hermes-local'], name: 'OPEN-VERSE Local vLLM', slug: 'hermes-local' }]
     }
 
     const gateway = {

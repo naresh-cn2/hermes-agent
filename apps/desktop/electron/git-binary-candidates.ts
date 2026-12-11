@@ -31,7 +31,7 @@ const UGIT_DIR = 'UGit'
 const UGIT_APP_PREFIX = 'app-'
 /** Where the UGit-bundled Git-for-Windows puts git.exe inside an app dir. */
 const UGIT_GIT_REL = path.join('resources', 'app', 'git', 'cmd', 'git.exe')
-/** PM-managed Git tool directories under the Hermes local application root. */
+/** PM-managed Git tool directories under the OPEN-VERSE local application root. */
 const HERMES_TOOLS_DIR = path.join('hermes', 'tools')
 const MANAGED_GIT_PREFIX = 'git-'
 
@@ -88,7 +88,7 @@ export function toolsDirGitBinaries(toolsRoot: string, fs: GitCandidateFs): stri
     .filter(fs.existsSync)
 }
 
-/** Find Git installed by Hermes PM under `%LOCALAPPDATA%\hermes\tools`. */
+/** Find Git installed by OPEN-VERSE PM under `%LOCALAPPDATA%\hermes\tools`. */
 export function managedGitBinaries(localAppData: string, fs: GitCandidateFs): string[] {
   return toolsDirGitBinaries(path.join(localAppData, HERMES_TOOLS_DIR), fs)
 }
@@ -96,7 +96,7 @@ export function managedGitBinaries(localAppData: string, fs: GitCandidateFs): st
 /**
  * resolveGitBinary's fixed Windows candidate list, in preference order: the
  * Git shipped inside a bundled (Store/MSIX) payload — the same copy the bundled
- * CLI finds through HERMES_RUNTIME_DIR — then the Hermes-managed and PortableGit
+ * CLI finds through HERMES_RUNTIME_DIR — then the OPEN-VERSE-managed and PortableGit
  * copies, then UGit's bundled copies, then the standard Git-for-Windows locations.
  */
 export function windowsGitCandidates(env: WindowsGitEnv, fs: GitCandidateFs): string[] {

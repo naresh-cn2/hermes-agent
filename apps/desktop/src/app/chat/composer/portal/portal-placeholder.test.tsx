@@ -57,20 +57,20 @@ describe('useCyclingPlaceholder', () => {
   it('starts settled on the first phrase and only animates a real cycle', () => {
     vi.useFakeTimers()
 
-    const { result } = renderHook(() => useCyclingPlaceholder({ agent: 'Hermes', scopeKey: 'a', stopped: false }), {
+    const { result } = renderHook(() => useCyclingPlaceholder({ agent: 'OPEN-VERSE', scopeKey: 'a', stopped: false }), {
       wrapper
     })
 
-    expect(result.current).toMatchObject({ animated: false, leaving: null, phrase: 'Ask Hermes anything' })
+    expect(result.current).toMatchObject({ animated: false, leaving: null, phrase: 'Ask OPEN-VERSE anything' })
 
     act(() => void vi.advanceTimersByTime(9_599))
-    expect(result.current).toMatchObject({ animated: false, leaving: null, phrase: 'Ask Hermes anything' })
+    expect(result.current).toMatchObject({ animated: false, leaving: null, phrase: 'Ask OPEN-VERSE anything' })
 
     act(() => void vi.advanceTimersByTime(1))
 
     expect(result.current.animated).toBe(true)
-    expect(result.current.leaving).toBe('Ask Hermes anything')
-    expect(result.current.phrase).toBe('Give Hermes a task')
+    expect(result.current.leaving).toBe('Ask OPEN-VERSE anything')
+    expect(result.current.phrase).toBe('Give OPEN-VERSE a task')
 
     act(() => void vi.advanceTimersByTime(300))
     expect(result.current.leaving).toBeNull()
@@ -80,36 +80,36 @@ describe('useCyclingPlaceholder', () => {
     vi.useFakeTimers()
 
     const { result, rerender } = renderHook(
-      ({ stopped }: { stopped: boolean }) => useCyclingPlaceholder({ agent: 'Hermes', scopeKey: 'a', stopped }),
+      ({ stopped }: { stopped: boolean }) => useCyclingPlaceholder({ agent: 'OPEN-VERSE', scopeKey: 'a', stopped }),
       { initialProps: { stopped: false }, wrapper }
     )
 
     rerender({ stopped: true })
     act(() => void vi.advanceTimersByTime(20_000))
 
-    expect(result.current).toMatchObject({ animated: false, leaving: null, phrase: 'Ask Hermes anything' })
+    expect(result.current).toMatchObject({ animated: false, leaving: null, phrase: 'Ask OPEN-VERSE anything' })
   })
 
   it('restarts on another scope', () => {
     vi.useFakeTimers()
 
     const { result, rerender } = renderHook(
-      ({ scopeKey }: { scopeKey: string }) => useCyclingPlaceholder({ agent: 'Hermes', scopeKey, stopped: false }),
+      ({ scopeKey }: { scopeKey: string }) => useCyclingPlaceholder({ agent: 'OPEN-VERSE', scopeKey, stopped: false }),
       { initialProps: { scopeKey: 'a' }, wrapper }
     )
 
     act(() => void vi.advanceTimersByTime(9_600))
-    expect(result.current.phrase).toBe('Give Hermes a task')
+    expect(result.current.phrase).toBe('Give OPEN-VERSE a task')
 
     rerender({ scopeKey: 'b' })
-    expect(result.current).toMatchObject({ leaving: null, phrase: 'Ask Hermes anything' })
+    expect(result.current).toMatchObject({ leaving: null, phrase: 'Ask OPEN-VERSE anything' })
   })
 
   it('stays static under prefers-reduced-motion', () => {
     mockMotion(true)
     vi.useFakeTimers()
 
-    const { result } = renderHook(() => useCyclingPlaceholder({ agent: 'Hermes', scopeKey: 'a', stopped: false }), {
+    const { result } = renderHook(() => useCyclingPlaceholder({ agent: 'OPEN-VERSE', scopeKey: 'a', stopped: false }), {
       wrapper
     })
 
@@ -122,7 +122,7 @@ describe('useCyclingPlaceholder', () => {
     window.document.documentElement.setAttribute('data-renderer-animations-paused', '')
     vi.useFakeTimers()
 
-    const { result } = renderHook(() => useCyclingPlaceholder({ agent: 'Hermes', scopeKey: 'a', stopped: false }), {
+    const { result } = renderHook(() => useCyclingPlaceholder({ agent: 'OPEN-VERSE', scopeKey: 'a', stopped: false }), {
       wrapper
     })
 
@@ -149,12 +149,12 @@ describe('the chat agent’s name in the rotating placeholder', () => {
     expect(result.current.phrase).toBe('Make a routine with Research')
   })
 
-  it('still reads “Hermes” for the default agent', () => {
-    const { result } = renderHook(() => useCyclingPlaceholder({ agent: 'Hermes', scopeKey: 'a', stopped: false }), {
+  it('still reads “OPEN-VERSE” for the default agent', () => {
+    const { result } = renderHook(() => useCyclingPlaceholder({ agent: 'OPEN-VERSE', scopeKey: 'a', stopped: false }), {
       wrapper
     })
 
-    expect(result.current.phrase).toBe('Ask Hermes anything')
+    expect(result.current.phrase).toBe('Ask OPEN-VERSE anything')
   })
 
   it('re-names the line immediately when a split tile belongs to another agent', () => {
@@ -166,8 +166,8 @@ describe('the chat agent’s name in the rotating placeholder', () => {
 
     expect(result.current.phrase).toBe('Ask Research anything')
 
-    rerender({ agent: 'Hermes', scopeKey: 'session-tile:second' })
-    expect(result.current).toMatchObject({ leaving: null, phrase: 'Ask Hermes anything' })
+    rerender({ agent: 'OPEN-VERSE', scopeKey: 'session-tile:second' })
+    expect(result.current).toMatchObject({ leaving: null, phrase: 'Ask OPEN-VERSE anything' })
   })
 
   it('resolves the name from each chat’s own profile', () => {
@@ -185,15 +185,15 @@ describe('the chat agent’s name in the rotating placeholder', () => {
     expect(result.current.phrase).toBe('Ask Research anything')
 
     rerender({ profile: 'default', scopeKey: 'session-tile:second' })
-    expect(result.current.phrase).toBe('Ask Hermes anything')
+    expect(result.current.phrase).toBe('Ask OPEN-VERSE anything')
   })
 
-  it('uses “Hermes” when the chat reports no agent name', () => {
+  it('uses “OPEN-VERSE” when the chat reports no agent name', () => {
     const { result } = renderHook(() => useCyclingPlaceholder({ agent: '   ', scopeKey: 'a', stopped: false }), {
       wrapper
     })
 
-    expect(result.current.phrase).toBe('Ask Hermes anything')
+    expect(result.current.phrase).toBe('Ask OPEN-VERSE anything')
   })
 })
 
@@ -237,19 +237,19 @@ describe('placeholder copy from a language pack', () => {
 
 describe('PortalPlaceholder', () => {
   it('keeps word spaces and stays out of the accessibility tree', () => {
-    const view = render(<PortalPlaceholder animated={false} leaving={null} phrase="Ask Hermes anything" />)
+    const view = render(<PortalPlaceholder animated={false} leaving={null} phrase="Ask OPEN-VERSE anything" />)
     const overlay = view.container.querySelector('[data-slot="portal-composer-placeholder"]')
 
     expect(overlay?.getAttribute('aria-hidden')).toBe('true')
-    expect(overlay?.textContent).toBe('Ask Hermes anything')
+    expect(overlay?.textContent).toBe('Ask OPEN-VERSE anything')
     expect(overlay?.hasAttribute('data-animated')).toBe(false)
   })
 
   it('marks only an animated cycle for the enter animation', () => {
-    const view = render(<PortalPlaceholder animated leaving="Ask Hermes anything" phrase="Give Hermes a task" />)
+    const view = render(<PortalPlaceholder animated leaving="Ask OPEN-VERSE anything" phrase="Give OPEN-VERSE a task" />)
     const overlay = view.container.querySelector('[data-slot="portal-composer-placeholder"]')
 
     expect(overlay?.hasAttribute('data-animated')).toBe(true)
-    expect(view.container.querySelector('.is-leaving')?.textContent).toBe('Ask Hermes anything')
+    expect(view.container.querySelector('.is-leaving')?.textContent).toBe('Ask OPEN-VERSE anything')
   })
 })

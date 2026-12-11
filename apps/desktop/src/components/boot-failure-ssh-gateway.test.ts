@@ -21,12 +21,12 @@ const failures: Array<[string, string, string]> = [
   [
     'probe killed by the watchdog',
     'gateway-probe-indeterminate',
-    'Could not tell whether Hermes on this host can attach Desktop to its gateway (the probe was killed (exit 137)). Desktop did not start a private session instead. Check the SSH connection and retry.'
+    'Could not tell whether OPEN-VERSE on this host can attach Desktop to its gateway (the probe was killed (exit 137)). Desktop did not start a private session instead. Check the SSH connection and retry.'
   ],
   [
     'probe timed out locally',
     'gateway-probe-indeterminate',
-    'Could not tell whether Hermes on this host can attach Desktop to its gateway (ssh timed out after 83000ms). Desktop did not start a private session instead. Check the SSH connection and retry.'
+    'Could not tell whether OPEN-VERSE on this host can attach Desktop to its gateway (ssh timed out after 83000ms). Desktop did not start a private session instead. Check the SSH connection and retry.'
   ],
   ['gateway refused: authorization', 'gateway-attach-refused', 'gateway inaccessible: authorization'],
   ['gateway refused: runtime_protocol', 'gateway-attach-refused', 'gateway incompatible: runtime_protocol'],
@@ -88,7 +88,7 @@ describe('an SSH gateway attach failure', () => {
     failDesktopBoot(error.message)
     expect($desktopBoot.get().errorKind).toBe('gateway-probe-indeterminate')
 
-    failDesktopBoot('Timed out connecting to Hermes backend')
+    failDesktopBoot('Timed out connecting to OPEN-VERSE backend')
     expect($desktopBoot.get().errorKind ?? null).toBeNull()
   })
 })

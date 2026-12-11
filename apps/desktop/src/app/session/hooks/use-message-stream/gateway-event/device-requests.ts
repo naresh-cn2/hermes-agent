@@ -34,7 +34,7 @@ async function bridgeFor(request: ScopedServerRequest): Promise<Bridge | null> {
   const bridge = userDeviceBridge()
 
   if (!bridge) {
-    request.fail(DEVICE_REFUSED, 'Execution on this computer is only available in the Hermes Desktop app.')
+    request.fail(DEVICE_REFUSED, 'Execution on this computer is only available in the OPEN-VERSE Desktop app.')
 
     return null
   }

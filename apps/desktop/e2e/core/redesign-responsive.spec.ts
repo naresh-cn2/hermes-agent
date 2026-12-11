@@ -55,9 +55,9 @@ test('redesigned web app stays usable on touch screens and restores the classic 
       }
 
       await ensureNavVisible()
-      await nav.getByRole('button', { name: 'Hermes Market', exact: true }).tap()
+      await nav.getByRole('button', { name: 'OPEN-VERSE Market', exact: true }).tap()
       await expect(page).toHaveURL(/#\/capabilities/)
-      await expect(page.getByRole('heading', { name: 'Hermes Market', exact: true }).first()).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'OPEN-VERSE Market', exact: true }).first()).toBeVisible()
       await ensureNavVisible()
       await nav.getByRole('button', { name: 'Chats', exact: true }).tap()
       await expect(composer(page)).toBeVisible()

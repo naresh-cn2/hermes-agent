@@ -139,7 +139,7 @@ test.runIf(process.platform !== 'win32')(
     const current: string = command('bundles', 'build-2')
 
     try {
-      for (const destination of [current, command('bundles', 'build-1'), command('opt', 'Hermes')]) {
+      for (const destination of [current, command('bundles', 'build-1'), command('opt', 'OPEN-VERSE')]) {
         fs.mkdirSync(path.dirname(destination), { recursive: true })
         fs.writeFileSync(destination, destination)
       }
@@ -150,9 +150,9 @@ test.runIf(process.platform !== 'win32')(
       assert.equal(fs.readlinkSync(path.join(binDir, 'hermes')), current)
 
       fs.unlinkSync(path.join(binDir, 'hermes'))
-      fs.symlinkSync(command('opt', 'Hermes'), path.join(binDir, 'hermes'))
+      fs.symlinkSync(command('opt', 'OPEN-VERSE'), path.join(binDir, 'hermes'))
       provisionCliLinks({ hermes: current }, binDir, (): void => {})
-      assert.equal(fs.readlinkSync(path.join(binDir, 'hermes')), command('opt', 'Hermes'))
+      assert.equal(fs.readlinkSync(path.join(binDir, 'hermes')), command('opt', 'OPEN-VERSE'))
     } finally {
       fs.rmSync(root, { recursive: true, force: true })
     }
@@ -208,9 +208,9 @@ const writable = (): void => undefined
 
 test('skips CLI links into a translocated or read-only macOS payload', (): void => {
   for (const [payloadRoot, access, location] of [
-    ['/Volumes/Hermes Agent/Hermes Agent.app/Contents/Resources/agent-payload', readOnly, 'read-only-volume'],
+    ['/Volumes/OPEN-VERSE/OPEN-VERSE.app/Contents/Resources/agent-payload', readOnly, 'read-only-volume'],
     [
-      '/private/var/folders/aa/bb/T/AppTranslocation/1111/d/Hermes Agent.app/Contents/Resources/agent-payload',
+      '/private/var/folders/aa/bb/T/AppTranslocation/1111/d/OPEN-VERSE.app/Contents/Resources/agent-payload',
       writable,
       'app-translocation'
     ]
@@ -236,7 +236,7 @@ test('links a payload the move prompt flags or a root-owned one, keeps Linux as 
   // The prompt offers a move from Downloads, but links into it stay valid until the user moves the app.
   assert.equal(
     shouldProvisionBundledCliLinks(
-      '/Users/alice/Downloads/Hermes Agent.app/Contents/Resources/agent-payload',
+      '/Users/alice/Downloads/OPEN-VERSE.app/Contents/Resources/agent-payload',
       log,
       'darwin',
       writable
@@ -245,7 +245,7 @@ test('links a payload the move prompt flags or a root-owned one, keeps Linux as 
   )
   assert.equal(
     shouldProvisionBundledCliLinks(
-      '/Applications/Hermes Agent.app/Contents/Resources/agent-payload',
+      '/Applications/OPEN-VERSE.app/Contents/Resources/agent-payload',
       log,
       'darwin',
       permissionDenied
@@ -256,6 +256,6 @@ test('links a payload the move prompt flags or a root-owned one, keeps Linux as 
     shouldProvisionBundledCliLinks('/tmp/.mount_hermes/resources/agent-payload', log, 'linux', readOnly),
     true
   )
-  assert.equal(shouldProvisionBundledCliLinks('C:\\Hermes\\resources\\agent-payload', log, 'win32', writable), false)
+  assert.equal(shouldProvisionBundledCliLinks('C:\\OPEN-VERSE\\resources\\agent-payload', log, 'win32', writable), false)
   assert.deepEqual(logs, [])
 })

@@ -90,7 +90,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     expect(mintUrl.searchParams.get('socket')).toBe('plugin')
     expect(mintUrl.searchParams.get('plugin')).toBe('kanban')
     expect(mintInit.method).toBe('POST')
-    expect(new Headers(mintInit.headers).get('X-Hermes-Session-Token')).toBe(token)
+    expect(new Headers(mintInit.headers).get('X-OPEN-VERSE-Session-Token')).toBe(token)
 
     expect(FakeWebSocket.all).toHaveLength(1)
     const socket = FakeWebSocket.all[0]
@@ -145,7 +145,7 @@ describe('browser-hosted Desktop plugin WebSockets (HADESK-149)', () => {
     expect(mintUrl.searchParams.get('plugin')).toBe('kanban')
     expect(mintUrl.searchParams.get('profile')).toBe('worker-b')
     expect(mintInit.credentials).toBe('same-origin')
-    expect(new Headers(mintInit.headers).has('X-Hermes-Session-Token')).toBe(false)
+    expect(new Headers(mintInit.headers).has('X-OPEN-VERSE-Session-Token')).toBe(false)
 
     expect(FakeWebSocket.all).toHaveLength(1)
     const dialed = new URL(FakeWebSocket.all[0].url)

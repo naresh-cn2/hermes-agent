@@ -487,7 +487,7 @@ describe('installBrowserNotifications', () => {
     registration.active = activating
     stubServiceWorker(registration)
 
-    const shown = notifications.showBrowserNotification({ body: 'hi', kind: 'test', title: 'Hermes' })
+    const shown = notifications.showBrowserNotification({ body: 'hi', kind: 'test', title: 'OPEN-VERSE' })
     await new Promise(resolve => setTimeout(resolve, 0))
     expect(registration.shown).toEqual([])
 

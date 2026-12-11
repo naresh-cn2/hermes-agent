@@ -194,7 +194,7 @@ p.subtitle {
 def _load_brand_data_uris() -> tuple[str | None, str | None]:
     """Return ``(light_png_data_uri, dark_png_data_uri)`` from packaged assets."""
     uris: list[str | None] = []
-    for filename in ("nous-girl-black.png", "nous-girl-white.png"):
+    for filename in ("openverse-mark-light.png", "openverse-mark-dark.png"):
         asset_path = _ASSETS_DIR / filename
         try:
             raw = asset_path.read_bytes()

@@ -20,7 +20,7 @@ const lane = (
 const tree = (groups: SidebarSessionGroup[], path = '/code/hermes-agent'): SidebarProjectTree[] => [
   {
     id: 'p_hermes',
-    label: 'Hermes Agent',
+    label: 'OPEN-VERSE',
     path,
     repos: [
       { groups, id: path, label: 'hermes-agent', path, sessionCount: groups.reduce((n, g) => n + g.sessions.length, 0) }

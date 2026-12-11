@@ -7,7 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { $apiRequestScope } from '@/api/client'
 import type { DesktopProfileRoute } from '@/global'
 import { createProfile } from '@/hermes'
-import type * as Hermes from '@/hermes'
+import type * as OpenVerse from '@/hermes'
 import { en } from '@/i18n/en'
 import { writeClipboardText } from '@/lib/clipboard'
 import { queryClient } from '@/lib/query-client'
@@ -23,7 +23,7 @@ import type { ProfileInfo } from '@/types/hermes'
 import { AgentOverviewActions } from './overview-actions'
 
 vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof Hermes>()),
+  ...(await importOriginal<typeof OpenVerse>()),
   createProfile: vi.fn(async () => ({ soul_set: true }))
 }))
 vi.mock('@/store/profile', async importOriginal => ({

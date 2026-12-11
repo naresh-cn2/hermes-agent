@@ -78,7 +78,7 @@ interface RecordedRequest {
 
 /** Record one request; whether it carries the Webapp's background marker. */
 function recorded(requests: RecordedRequest[], url: URL, init?: RequestInit): boolean {
-  const background = new Headers(init?.headers).get('X-Hermes-Background') === '1'
+  const background = new Headers(init?.headers).get('X-OPEN-VERSE-Background') === '1'
   const body = init?.body ? JSON.parse(String(init.body)) : undefined
   requests.push({ background, body, method: init?.method || 'GET', path: url.pathname, search: url.search })
 
@@ -106,7 +106,7 @@ function servingGateway({
   miniProfiles?: string[]
   miniServes?: string[]
   miniStalled?: boolean
-  /** Mini is a sleeping Hermes Cloud machine: the relay refuses background reads of it. */
+  /** Mini is a sleeping OPEN-VERSE Cloud machine: the relay refuses background reads of it. */
   miniAsleep?: boolean
 } = {}) {
   const requests: RecordedRequest[] = []

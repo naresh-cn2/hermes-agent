@@ -57,11 +57,11 @@ afterEach(() => {
 
 describe('simplified composer (HADESK-378)', () => {
   it('renders the placeholder as an aria-hidden visual overlay', () => {
-    const view = wrap(<PortalPlaceholder animated leaving={null} phrase="Ask Hermes anything" />)
+    const view = wrap(<PortalPlaceholder animated leaving={null} phrase="Ask OPEN-VERSE anything" />)
     const overlay = view.container.querySelector('[data-slot="portal-composer-placeholder"]')
 
     expect(overlay?.getAttribute('aria-hidden')).toBe('true')
-    expect(overlay?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Ask Hermes anything')
+    expect(overlay?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Ask OPEN-VERSE anything')
   })
 
   it('offers only files/photos + link and the paste hint in Simple', async () => {
@@ -177,7 +177,7 @@ describe('simplified composer (HADESK-378)', () => {
     const wake = screen.getByRole('menuitemcheckbox', { name: /Wake word/ })
     expect(wake.getAttribute('aria-checked')).toBe('false')
     expect(wake.querySelector('.sw')).toBeTruthy()
-    expect(screen.getByText('Say "Hey Hermes" to start')).toBeTruthy()
+    expect(screen.getByText('Say "Hey OPEN-VERSE" to start')).toBeTruthy()
     expect(screen.getByRole('menuitemcheckbox', { name: /Read replies aloud/ })).toBeTruthy()
     expect(screen.getByRole('menuitem', { name: /Voice settings/ })).toBeTruthy()
     expect(screen.queryByText(/GPT-Live/)).toBeNull()

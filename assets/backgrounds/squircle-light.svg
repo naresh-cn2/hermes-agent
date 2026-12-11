@@ -1,4 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- app-icon background, light: white rounded square (rx=245), transparent corners -->
-  <rect x="0" y="0" width="1024" height="1024" rx="245" fill="#ffffff"/>
+  <!-- OPEN-VERSE app-icon background, light appearance: the Neon Cosmic
+       plate — deep space with a violet-to-cyan nebula glow in the upper left
+       and a cold rim in the lower right (rx=245), transparent corners. -->
+  <defs>
+    <linearGradient id="ovPlate" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141B3D"/>
+      <stop offset="52%" stop-color="#0B1026"/>
+      <stop offset="100%" stop-color="#060814"/>
+    </linearGradient>
+    <radialGradient id="ovNebula" cx="0.26" cy="0.18" r="0.72">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#2563EB" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0B1026" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ovRim" cx="0.82" cy="0.88" r="0.6">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0B1026" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="1024" rx="245" fill="url(#ovPlate)"/>
+  <rect x="0" y="0" width="1024" height="1024" rx="245" fill="url(#ovNebula)"/>
+  <rect x="0" y="0" width="1024" height="1024" rx="245" fill="url(#ovRim)"/>
 </svg>

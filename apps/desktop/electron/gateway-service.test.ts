@@ -39,7 +39,7 @@ const status = (overrides: Partial<GatewayServiceStatus> = {}): GatewayServiceSt
   ...overrides
 })
 
-// Exactly what a Hermes CLI without `service-status` prints (exit 2) for `gateway service-status --json`.
+// Exactly what a OPEN-VERSE CLI without `service-status` prints (exit 2) for `gateway service-status --json`.
 const OLDER_CLI_STDERR = "usage: hermes gateway [-h] ...\nhermes gateway: 'service-status' is not a `hermes gateway` command.\n"
 
 const ok = (stdout = '') => ({ code: 0, stdout, stderr: '' })
@@ -87,7 +87,7 @@ test('parses the service-status contract and rejects malformed output', () => {
   expect(parseGatewayServiceStatus('{"available":"yes","installed":false}')).toBeNull()
 })
 
-test('get reads status read-only and fails closed for an older CLI or a missing Hermes', async () => {
+test('get reads status read-only and fails closed for an older CLI or a missing OPEN-VERSE', async () => {
   const log = vi.fn()
   const cli = fakeCli(status({ choice: 'decline' }))
 
@@ -103,7 +103,7 @@ test('get reads status read-only and fails closed for an older CLI or a missing 
 
   const missing = createGatewayService({
     run: async () => {
-      throw new Error('Hermes is not installed on this computer')
+      throw new Error('OPEN-VERSE is not installed on this computer')
     },
     log
   })
@@ -236,7 +236,7 @@ test('the default broadcast reaches every live window', async () => {
   expect(send).toHaveBeenCalledWith('hermes:gateway-service:changed', status({ installed: true, enabled: true, choice: 'install' }))
 })
 
-test('the runner resolves the local backend per command and refuses when Hermes is absent', async () => {
+test('the runner resolves the local backend per command and refuses when OPEN-VERSE is absent', async () => {
   const backend = { command: '/opt/hermes/bin/hermes', args: ['--profile', 'default'], env: {}, shell: false }
   const resolveBackend = vi.fn(async () => backend)
   native.ensure.mockResolvedValue(ok('{}'))

@@ -69,7 +69,7 @@ afterEach(() => {
 })
 
 describe('which cloud machine the nudge opens', () => {
-  it('takes the live cloud connection first, by its kind or its Hermes Cloud host', () => {
+  it('takes the live cloud connection first, by its kind or its OPEN-VERSE Cloud host', () => {
     expect(cloudWebAppUrl(live({ baseUrl: 'https://my.box.example/', mode: 'remote', remoteKind: 'cloud' }), null)).toBe(
       'https://my.box.example'
     )
@@ -88,7 +88,7 @@ describe('which cloud machine the nudge opens', () => {
     expect(cloudWebAppUrl(live({ mode: 'remote', remoteKind: 'ssh' }), registry([SSH, b]))).toBe(b.url)
   })
 
-  it('counts a remote entry cloud sync adopted, or one saved by hand at a Hermes Cloud address', () => {
+  it('counts a remote entry cloud sync adopted, or one saved by hand at a OPEN-VERSE Cloud address', () => {
     const adopted = entry({
       cloudAccountId: 'acct',
       cloudMachineId: 'machine',

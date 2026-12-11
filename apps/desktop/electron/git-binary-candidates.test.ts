@@ -62,7 +62,7 @@ describe('ugitGitBinaries (#61494)', () => {
 })
 
 describe('managedGitBinaries', () => {
-  test('finds the newest PM-managed Git under Hermes tools', () => {
+  test('finds the newest PM-managed Git under OPEN-VERSE tools', () => {
     const managed = path.join(LAD, 'hermes', 'tools', 'git-2.53.0+3-win32-x64', 'cmd', 'git.exe')
     const fs = fakeFs(
       { [path.join(LAD, 'hermes', 'tools')]: ['git-2.52.0+2-win32-x64', 'git-2.53.0+3-win32-x64'] },
@@ -160,7 +160,7 @@ describe('windowsGitCandidates (#61494)', () => {
   })
 
   test('prefers the bundled payload Git over PM-managed and system copies', () => {
-    const toolsDir = path.join('C:', 'Program Files', 'WindowsApps', 'Hermes', 'resources', 'agent-payload', 'tools')
+    const toolsDir = path.join('C:', 'Program Files', 'WindowsApps', 'OPEN-VERSE', 'resources', 'agent-payload', 'tools')
     const bundled = path.join(toolsDir, 'git-2.56.1+1-win32-x64', 'cmd', 'git.exe')
     const managed = path.join(LAD, 'hermes', 'tools', 'git-2.53.0+3-win32-x64', 'cmd', 'git.exe')
     const system = path.join(env.programFiles, 'Git', 'cmd', 'git.exe')

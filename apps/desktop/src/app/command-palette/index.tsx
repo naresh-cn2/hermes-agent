@@ -473,7 +473,7 @@ const PaletteRow = memo(function PaletteRow({
   )
 })
 
-// Hermes session ids: <YYYYMMDD>_<HHMMSS>_<6 hex>. Used to offer a direct
+// OPEN-VERSE session ids: <YYYYMMDD>_<HHMMSS>_<6 hex>. Used to offer a direct
 // "Go to session ‹id›" jump for ids that aren't in the recent-200 list.
 const SESSION_ID_RE = /^\d{8}_\d{6}_[a-f0-9]{6}$/
 
@@ -498,7 +498,7 @@ const sessionKeywords = (session: SessionEntry, ...tags: string[]): string[] =>
   [...tags, 'chat', 'session', session.preview, session.git_branch].filter((word): word is string => !!word)
 
 /** The redesign's rail name for the destination classic calls "Capabilities". */
-const REDESIGN_CAPABILITIES_LABEL = 'Hermes Market'
+const REDESIGN_CAPABILITIES_LABEL = 'OPEN-VERSE Market'
 
 interface ConnectionsSearchTermsOptions {
   /** The Capabilities heading the row sits under. */
@@ -512,7 +512,7 @@ interface ConnectionsSearchTermsOptions {
 
 /**
  * The rows that talk about connections in the root palette. The redesign has two destinations:
- * Connections owns the word (apps, MCP, messaging) and Hermes Market owns skills and plugins; classic
+ * Connections owns the word (apps, MCP, messaging) and OPEN-VERSE Market owns skills and plugins; classic
  * keeps its single Capabilities row, whose Connectors tab is what "connections" has always found.
  * `title` names the destination's own row; `label` names the redesign's plain Connections page and
  * classic's deep-link row under the Capabilities heading.
@@ -1097,7 +1097,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
             label: cc.restartGateway,
             run: () => void runGatewayRestart(undefined, { confirm: true })
           },
-          // Hermes Cloud updates its agents itself.
+          // OPEN-VERSE Cloud updates its agents itself.
           ...(updateVersionLabel === null
             ? []
             : [

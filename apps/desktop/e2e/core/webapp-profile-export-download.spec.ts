@@ -57,7 +57,7 @@ test('browser Webapp exports a profile as a scrubbed tar.gz download and falls b
       const page = await context.newPage()
       await page.goto(webappLaunchLink(sandbox))
 
-      const nav = page.getByRole('navigation', { name: 'Hermes', exact: true })
+      const nav = page.getByRole('navigation', { name: 'OPEN-VERSE', exact: true })
       const agentsButton = nav.getByRole('button', { name: 'Agents', exact: true })
       await expect(agentsButton).toBeVisible({ timeout: 120_000 })
       await agentsButton.click()

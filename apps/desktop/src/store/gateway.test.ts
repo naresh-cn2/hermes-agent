@@ -365,12 +365,12 @@ describe('secondary connection timeout (#93454)', () => {
 
   it('surfaces a rejected shared-primary route lookup instead of retrying it as a secondary dial', async () => {
     const getConnection = vi.fn(async () => {
-      throw new Error('Hermes gateway did not start')
+      throw new Error('OPEN-VERSE gateway did not start')
     })
 
     installDesktop({ getConnection })
 
-    await expect(ensureGatewayForProfile('work')).rejects.toThrow('Hermes gateway did not start')
+    await expect(ensureGatewayForProfile('work')).rejects.toThrow('OPEN-VERSE gateway did not start')
     expect(getConnection).toHaveBeenCalledTimes(1)
     expect(gatewayMocks.instances).toHaveLength(0)
   })
@@ -578,7 +578,7 @@ describe('one saved connection, several profile scopes (ws-ticket mint rate)', (
   })
 })
 
-describe('a sleeping Hermes Cloud machine', () => {
+describe('a sleeping OPEN-VERSE Cloud machine', () => {
   it('is never opened by a background open (hover prewarm, redial), only by the user', async () => {
     const { $connectionsRegistry } = await import('@/store/connection-registry-state')
     const { $fleetRoster } = await import('@/store/fleet-roster')

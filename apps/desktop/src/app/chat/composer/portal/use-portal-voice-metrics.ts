@@ -50,7 +50,7 @@ export function usePortalVoiceMetrics({ autoSpeak }: { autoSpeak: boolean }): vo
   useEffect(() => {
     // `sequence` increments per playback and is published on BOTH 'preparing' and 'speaking' with
     // the same value, so the edge must be the transition TO speaking of a NEW sequence — and only
-    // for Read Aloud, never the Talk-to-Hermes voice conversation.
+    // for Read Aloud, never the Talk-to-OPEN-VERSE voice conversation.
     const started =
       playback.source === 'read-aloud' &&
       playback.status === 'speaking' &&

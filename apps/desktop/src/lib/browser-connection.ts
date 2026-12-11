@@ -243,7 +243,7 @@ export function createBrowserConnectionBridge({
 
           return { agents, row }
         } catch (error) {
-          // A sleeping Hermes Cloud machine the relay did not ask (a background read never wakes
+          // A sleeping OPEN-VERSE Cloud machine the relay did not ask (a background read never wakes
           // it): listed as available with the agents it last answered with (its default agent if it
           // never did), as native Desktop's roster lists it; opening it wakes it.
           if (isMachineAsleep(error)) {

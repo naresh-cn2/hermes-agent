@@ -2,11 +2,11 @@ import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 
 import * as sessionsApi from '@/api/sessions'
-import type * as Hermes from '@/hermes'
+import type * as OpenVerse from '@/hermes'
 import type { SessionInfo } from '@/types/hermes'
 
 vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof Hermes>()),
+  ...(await importOriginal<typeof OpenVerse>()),
   setSessionPinnedRemote: () => Promise.resolve({ ok: true })
 }))
 

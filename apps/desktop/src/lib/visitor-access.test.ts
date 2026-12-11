@@ -19,7 +19,7 @@ describe('visitor access', () => {
     })
   })
 
-  it('never asks Hermes on your own computer to sign up, whatever the page says', () => {
+  it('never asks OPEN-VERSE on your own computer to sign up, whatever the page says', () => {
     expect(visitorAccessFrom({ nativeApp: true, pageUrl: page, signUpUrl: 'https://portal.example/sign-up' })).toEqual({
       kind: 'open'
     })

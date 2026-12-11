@@ -154,7 +154,7 @@ function selectLaunchArgs(args, env) {
 const REMOVE_HOME = { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }
 
 // A run of the unpackaged electron.exe leaves a Start Menu Electron.lnk (target
-// electron.exe, no arguments) that opens a stock Electron window, not Hermes.
+// electron.exe, no arguments) that opens a stock Electron window, not OPEN-VERSE.
 // Teardown removes it when the run made it.
 const ELECTRON_SHORTCUT =
   process.platform === 'win32' && process.env.APPDATA
