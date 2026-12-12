@@ -5,6 +5,7 @@ import argparse
 import filecmp
 import os
 import shutil
+import stat
 import struct
 import subprocess
 import sys
@@ -99,6 +100,24 @@ __all__ = [
     "stage_uv_cache",
     "trim_portable_git",
 ]
+
+
+def remove_tree(root: Path, *, ignore_errors: bool = False) -> None:
+    """Remove a tree, tolerating the read-only files git leaves behind.
+
+    Git writes its object files read-only and the uv cache carries a git
+    checkout, so on Windows a plain rmtree fails with "Access is denied" and
+    the tree survives. Clearing the attribute first makes the removal mean
+    what it says on every platform.
+    """
+    if os.name == "nt":
+        for dirpath, _dirnames, filenames in os.walk(root):
+            for name in filenames:
+                try:
+                    os.chmod(os.path.join(dirpath, name), stat.S_IWRITE)
+                except OSError:
+                    pass
+    shutil.rmtree(root, ignore_errors=ignore_errors)
 
 
 def _raise_walk_error(error: OSError) -> None:
@@ -541,7 +560,7 @@ def _prepare_native(*, out: Path, ref: str, source: Path, cache: Path,
     # wheels with zero network access, on every profile of this install.
     payload_cache = out / "uv-cache"
     if payload_cache.exists():
-        shutil.rmtree(payload_cache, ignore_errors=True)
+        remove_tree(payload_cache, ignore_errors=True)
     src_cache = cache
     if src_cache.is_dir():
         print(f"  uv-cache: copying {src_cache} → payload...", flush=True)
@@ -556,7 +575,7 @@ def _prepare_native(*, out: Path, ref: str, source: Path, cache: Path,
             print(f"✓ msix: dropped {tree.as_posix()} (holds a package-reserved name, never read at runtime)")
         archive_path = out / UV_CACHE_ARCHIVE_NAME
         packed = pack_uv_cache_archive(payload_cache, archive_path)
-        shutil.rmtree(long_root(payload_cache))
+        remove_tree(long_root(payload_cache))
         print(f"✓ uv-cache: packed {packed} entries into {UV_CACHE_ARCHIVE_NAME} (ZIP_STORED)", flush=True)
         git_fact = facts.get("git")
         if git_fact and git_fact.get("entry"):
