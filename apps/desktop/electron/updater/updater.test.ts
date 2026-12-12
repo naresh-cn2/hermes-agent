@@ -21,7 +21,10 @@ describe('build stamp → update ownership', () => {
   }
 
   it.each([
-    ['win32', 'bundled', 'app-installer', 'app-installer'],
+    // The Windows installer is an NSIS setup executable, so the bundled
+    // Windows build updates through electron-updater's NSIS updater — the
+    // app-installer (MSIX) owner belongs to the Store build only.
+    ['win32', 'bundled', 'electron-updater', 'electron-updater'],
     ['win32', 'store', 'microsoft-store', 'microsoft-store'],
     ['win32', 'light', 'external', 'external'],
     ['darwin', 'bundled', 'electron-updater', 'electron-updater'],

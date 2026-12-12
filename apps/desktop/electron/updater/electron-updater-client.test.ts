@@ -1,12 +1,14 @@
 import { describe, expect, it, vi } from 'vitest'
 
 const { mac } = vi.hoisted(() => ({ mac: { mechanism: 'electron-updater', check: vi.fn(), apply: vi.fn() } }))
+const { nsis } = vi.hoisted(() => ({ nsis: { mechanism: 'electron-updater', check: vi.fn(), apply: vi.fn() } }))
 
 vi.mock('./mac-client', () => ({
   createMacStrategy: vi.fn(() => mac),
   createChannelMacStrategy: vi.fn(() => mac)
 }))
 vi.mock('./appimage-client', () => ({ createAppImageStrategy: vi.fn() }))
+vi.mock('./nsis-client', () => ({ createNsisStrategy: vi.fn(() => nsis) }))
 
 import type { AppImageStrategy } from './appimage'
 import { createElectronUpdaterStrategy, type ElectronUpdaterClientDeps } from './electron-updater-client'
@@ -48,5 +50,13 @@ describe('electron-updater strategy selection', () => {
     const { strategy, createAppImage } = select('darwin', '/Applications/OPEN-VERSE.app/Contents/MacOS/OPEN-VERSE', {})
     expect(strategy).toBe(mac)
     expect(createAppImage).not.toHaveBeenCalled()
+  })
+
+  it('gives Windows the NSIS updater, not the macOS one', () => {
+    // The Windows installer is an NSIS setup executable: Squirrel.Mac (the
+    // macOS updater) can not replace it, and it made the Windows client ask
+    // the feed for a macOS-named channel file.
+    const { strategy } = select('win32', 'C:\\Program Files\\OPEN-VERSE\\OPEN-VERSE.exe', {})
+    expect(strategy).toBe(nsis)
   })
 })

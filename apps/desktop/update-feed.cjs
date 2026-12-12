@@ -1,5 +1,13 @@
 'use strict'
 
+// The ONE channel name OPEN-VERSE publishes under and every installed client
+// asks for. The runtime resolves it from the install stamp ('stable' for a
+// stable tag, 'canary' for a canary) and electron-builder writes the feed
+// files under the publish channel: stable.yml (Windows), stable-mac.yml
+// (macOS) and stable-linux.yml (Linux). Both sides must name the same
+// channel, or the updater asks for a file the release never published.
+const STABLE_CHANNEL = 'stable'
+
 /** @param {string} channel */
 function channelName(channel) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(channel) || channel.length > 32 ||
@@ -56,4 +64,4 @@ function feedBaseUrl(raw) {
   return canonical
 }
 
-module.exports = { darwinFeed, linuxFeed, feedBaseUrl }
+module.exports = { STABLE_CHANNEL, darwinFeed, linuxFeed, feedBaseUrl }

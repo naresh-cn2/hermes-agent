@@ -51,11 +51,14 @@ const store = variant === 'store'
 const light = variant === 'light'
 const name = variants[store ? 'bundled' : (variant || '')]
 
-// The electron-updater feed channel this build PUBLISHES to. A canary
-// tag (canary.YYYYMMDDTHHMMSSZ-vX.Y.Z) writes canary.yml / light-canary.yml;
-// stable tags write latest.yml / light.yml. Keyed on the payload tag so
-// the one release workflow serves both channels — a canary build can
-// never overwrite the stable feed file, and vice versa.
+// The electron-updater feed family this build PUBLISHES to. A canary tag
+// (canary.YYYYMMDDTHHMMSSZ-vX.Y.Z) publishes under the canary feeds; stable
+// tags under the stable ones. Keyed on the payload tag so the one release
+// workflow serves both channels — a canary build can never overwrite the
+// stable feed file, and vice versa. The feed FILE names are the feed
+// contract's business (update-feed.cjs): the stable channel publishes
+// stable.yml / stable-mac.yml / stable-linux.yml, and the installed client
+// asks for exactly those.
 const canary = /^canary\.20\d{6}T\d{6}Z-v\d+\.\d+\.\d+$/.test(process.env.HERMES_PAYLOAD_TAG || '')
 
 // Nonstable installs own their package family and local desktop state. The

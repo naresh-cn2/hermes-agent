@@ -80,20 +80,22 @@ const artifactVersionPattern =
 
 // OPEN-VERSE ships its installers and its electron-updater feed from the
 // cn2-dev/open-verse-releases GitHub release. electron-updater's generic
-// provider resolves the feed file against this base — `latest.yml` (Windows),
-// `latest-mac.yml` (macOS) and `latest-linux.yml` (Linux) — and the release
+// provider resolves the feed file against this base — `stable.yml` (Windows),
+// `stable-mac.yml` (macOS) and `stable-linux.yml` (Linux) — and the release
 // workflow uploads the installers next to them, so the yml's relative artifact
-// paths resolve against the same directory.
+// paths resolve against the same directory. The channel is the ONE name both
+// sides use: electron-builder writes the feed files under it, and the runtime
+// asks for the same name (electron/updater/*-client.ts).
 const OPEN_VERSE_RELEASE_BASE = (process.env.OPEN_VERSE_RELEASE_BASE_URL
   || 'https://github.com/cn2-dev/open-verse-releases/releases/download/v2.0.0').replace(/\/+$/, '')
 
 /**
  * The generic publish configuration for every platform: one flat release
  * directory, one feed file per platform, no provider-specific API.
- * @returns {{ provider: 'generic', url: string }[]}
+ * @returns {{ provider: 'generic', url: string, channel: string }[]}
  */
 function openVersePublish() {
-  return [{ provider: 'generic', url: OPEN_VERSE_RELEASE_BASE }]
+  return [{ provider: 'generic', url: OPEN_VERSE_RELEASE_BASE, channel: feedContract.STABLE_CHANNEL }]
 }
 
 // Installer filenames are brand-literal — `OPEN-VERSE-2.0.0-win64-setup.exe`,
@@ -367,7 +369,7 @@ module.exports = {
     executableName: 'OPEN-VERSE',
     // The packaged AppImage updater reads the app-update.yml generated from this.
     // The OPEN-VERSE release directory is a flat GitHub release: the installer,
-    // its blockmap and latest-linux.yml sit next to each other, so the yml's
+    // its blockmap and stable-linux.yml sit next to each other, so the yml's
     // relative artifact paths resolve against the same base.
     publish: channel
       ? openVersePublish()

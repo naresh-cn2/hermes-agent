@@ -26,7 +26,15 @@ declare function linuxFeed(channel: string, arch: string): NativeFeed
 /** Validate and canonicalize the public updater feed base URL. */
 declare function feedBaseUrl(raw: string | undefined): string | undefined
 
+/**
+ * The one channel name OPEN-VERSE publishes under and every installed client
+ * asks for. electron-builder writes the feed files under it: stable.yml
+ * (Windows), stable-mac.yml (macOS), stable-linux.yml (Linux).
+ */
+declare const STABLE_CHANNEL: 'stable'
+
 declare const contract: {
+  STABLE_CHANNEL: typeof STABLE_CHANNEL
   darwinFeed: typeof darwinFeed
   linuxFeed: typeof linuxFeed
   feedBaseUrl: typeof feedBaseUrl

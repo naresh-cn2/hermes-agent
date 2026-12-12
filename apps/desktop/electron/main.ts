@@ -1,5 +1,7 @@
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process'
 
+import feedContract from '../update-feed.cjs'
+
 import { createGlobalRemoteSessionRoute, probeRemoteAuthMode } from './global-remote-session-route'
 import { createHermesCloudRuntime, lateCloudTokenRoute, registerHermesCloudIpc } from './hermes-cloud-runtime'
 import type { GatewayEndpoint } from './local-gateway'
@@ -3590,7 +3592,7 @@ function resolveDesktopFeedBaseUrl(): string {
 
 /** The updater channel from the baked install stamp ('canary' vs 'stable'). */
 function resolveUpdaterChannelFromStamp(): string {
-  return packagedReleaseChannel(INSTALL_STAMP) ?? 'stable'
+  return packagedReleaseChannel(INSTALL_STAMP) ?? feedContract.STABLE_CHANNEL
 }
 
 /** True when this artifact is the light (remote-only) variant. */

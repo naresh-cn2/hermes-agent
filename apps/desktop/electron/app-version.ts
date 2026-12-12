@@ -1,3 +1,5 @@
+import feedContract from '../update-feed.cjs'
+
 import { isCanaryTag } from './feature-flags'
 import type { InstallStamp } from './install-stamp'
 import { COMMIT_BUILD_UPDATE_MESSAGE } from './updater/external'
@@ -35,7 +37,10 @@ export function packagedReleaseChannel(stamp: Readonly<InstallStamp> | null): st
     return null
   }
 
-  return isCanaryTag(stamp.tag) ? 'canary' : 'stable'
+  // The stable channel is the name the release publishes its feed files
+  // under (stable.yml / stable-mac.yml / stable-linux.yml), so the client and
+  // the publisher can never drift apart.
+  return isCanaryTag(stamp.tag) ? 'canary' : feedContract.STABLE_CHANNEL
 }
 
 /** Values that mean "no version known" rather than a real release: the empty
