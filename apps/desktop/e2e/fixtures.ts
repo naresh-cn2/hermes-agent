@@ -480,7 +480,7 @@ function resolvePackagedBinaryPath(): string {
     return path.join(RELEASE_ROOT, `mac-${arch}`, 'OPEN-VERSE.app', 'Contents', 'MacOS', 'OPEN-VERSE')
   }
 
-  return path.join(RELEASE_ROOT, 'linux-unpacked', 'hermes')
+  return path.join(RELEASE_ROOT, 'linux-unpacked', 'OPEN-VERSE')
 }
 
 export const PACKAGED_BINARY_PATH = resolvePackagedBinaryPath()

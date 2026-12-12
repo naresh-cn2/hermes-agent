@@ -361,7 +361,10 @@ module.exports = {
     target: ['AppImage'],
     // OPEN-VERSE-2.0.0.AppImage
     artifactName: `${artifactBase}-\${version}.AppImage`,
-    executableName: 'open-verse',
+    // The brand-literal binary name, the same one the Windows and macOS
+    // bundles use and the one the lifecycle harness and the e2e fixtures
+    // launch: release/linux-unpacked/OPEN-VERSE.
+    executableName: 'OPEN-VERSE',
     // The packaged AppImage updater reads the app-update.yml generated from this.
     // The OPEN-VERSE release directory is a flat GitHub release: the installer,
     // its blockmap and latest-linux.yml sit next to each other, so the yml's

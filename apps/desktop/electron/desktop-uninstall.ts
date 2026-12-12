@@ -313,7 +313,7 @@ function resolveRemovableAppPath(execPath, platform, env: any = {}) {
     return appImage
   }
 
-  // Unpacked electron-builder tree: …/linux-unpacked/hermes
+  // Unpacked electron-builder tree: …/linux-unpacked/OPEN-VERSE
   const dir = p.dirname(exe)
 
   if (/-unpacked$/.test(dir)) {
