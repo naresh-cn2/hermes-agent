@@ -8,6 +8,7 @@ import {
   gatewayOriginFromDescriptor,
   gatewayProcessIds,
   gatewayRunningState,
+  isTransientEntry,
   probeGatewayHealth,
   readGatewayState,
   removeSandbox,
@@ -16,6 +17,26 @@ import {
 
 function tempHome() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'openverse-lifecycle-'))
+}
+
+/**
+ * A second name for the same directory.
+ *
+ * The CI sandbox arrives as the 8.3 short name (C:\\Users\\RUNNER~1\\...) while
+ * the gateway records the long spelling - two names for ONE directory. A
+ * junction (Windows) or a symlink (POSIX) is the same situation, and it needs
+ * no privileges on Windows.
+ */
+function aliasFor(home) {
+  const alias = path.join(path.dirname(home), `alias-${path.basename(home)}`)
+
+  try {
+    fs.symlinkSync(home, alias, process.platform === 'win32' ? 'junction' : 'dir')
+
+    return alias
+  } catch {
+    return null
+  }
 }
 
 it('reads the gateway\'s own running state', () => {
@@ -72,6 +93,67 @@ it('never ends a pid that belongs to another home', () => {
     expect(gatewayProcessIds(home)).toEqual([99])
   } finally {
     fs.rmSync(home, { recursive: true, force: true })
+  }
+})
+
+it('accepts the gateway record when the home is spelled two ways', () => {
+  const home = tempHome()
+  const alias = aliasFor(home)
+  try {
+    // The gateway records the canonical spelling of the home; the harness may
+    // hold another one. They are ONE directory, so the harness must still find
+    // the pid - otherwise the teardown leaves the gateway holding the tree and
+    // the removal fails with EPERM.
+    const spellings = new Set([home, fs.realpathSync.native(home)])
+
+    if (alias) {
+      spellings.add(alias)
+    }
+
+    for (const spelling of spellings) {
+      fs.writeFileSync(
+        path.join(home, 'gateway_state.json'),
+        JSON.stringify({ pid: 4242, hermes_home: spelling })
+      )
+
+      expect(gatewayProcessIds(home)).toEqual([4242])
+    }
+  } finally {
+    if (alias) {
+      fs.rmSync(alias, { recursive: true, force: true })
+    }
+    fs.rmSync(home, { recursive: true, force: true })
+  }
+})
+
+it('knows the scratch a healthy later session cleans up', () => {
+  // Transient scratch is not loss: the later session rotates these away.
+  for (const name of [
+    'config.yaml.tmp',
+    'owner.lock',
+    'download.part',
+    'config.yaml.good.20261212-114625',
+    'config.yaml.corrupt.20261212-114632',
+    'default-plugins.installing-qqbot',
+    'default-plugins.pass',
+    '.install-7d_hpacl',
+    '.install_id-3f2a',
+    'owned-t6ia6u7w',
+    '.reaping-owned-t6ia6u7w'
+  ]) {
+    expect(isTransientEntry(name), name).toBe(true)
+  }
+
+  // Real state is never scratch.
+  for (const name of [
+    'config.yaml',
+    '.install_method',
+    'sessions.db',
+    'profiles',
+    'gateway_state.json',
+    'owned-by-a-plugin'
+  ]) {
+    expect(isTransientEntry(name), name).toBe(false)
   }
 })
 

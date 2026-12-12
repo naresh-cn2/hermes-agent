@@ -30,6 +30,36 @@ const GATEWAY_STATE_FILE = 'gateway_state.json'
 /** The pid files the gateway writes next to it; all of them name the same pid. */
 const GATEWAY_PID_FILES = [GATEWAY_STATE_FILE, 'gateway.pid', 'gateway.lock']
 
+/**
+ * Transient scratch is not loss.
+ *
+ * A healthy later session cleans up after itself: it rotates the config
+ * backups, it removes the default-plugin preflight markers once the plugins
+ * are installed, and it drops the per-process plugin snapshot root when the
+ * process that made it exits. Those entries may exist in one snapshot and
+ * not in the next without anything the user owns having been lost.
+ */
+const TRANSIENT_ENTRY_PATTERNS = [
+  /\.(tmp|lock|part)$/i,
+  // Rotating config backups: config.yaml.good.<stamp> / config.yaml.corrupt.<stamp>.
+  /\.(good|corrupt)\.\d{6,}-\d{6}$/i,
+  // The default-plugin preflight's own markers.
+  /^default-plugins\.(installing-.+|pass)$/i,
+  // A plugin install's staging directory (removed when the install ends).
+  /^\.install-/i,
+  // The install-id stamp's temp file.
+  /^\.install_id-/i,
+  // A per-process plugin snapshot root (removed on a normal exit).
+  /^owned-[0-9a-z]+$/i,
+  // A sweep's claim on a dead snapshot root.
+  /^\.reaping-/i
+]
+
+/** True when an entry is scratch a later session may legitimately clean up. */
+export function isTransientEntry(name) {
+  return TRANSIENT_ENTRY_PATTERNS.some(pattern => pattern.test(name))
+}
+
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms))
 }
@@ -64,6 +94,21 @@ export function gatewayRunningState(hermesHome) {
 }
 
 /**
+ * One directory, one spelling. Windows hands the same directory two names:
+ * the 8.3 short form (C:\Users\RUNNER~1\...) and the long one. The gateway
+ * records the long spelling (Path.resolve() expands the short name), while
+ * the harness gets the short form from os.tmpdir() - so the two only compare
+ * equal after the filesystem has canonicalized them.
+ */
+function canonicalPath(value) {
+  try {
+    return fs.realpathSync.native(value)
+  } catch {
+    return path.resolve(value)
+  }
+}
+
+/**
  * True when a gateway record belongs to this home.
  *
  * The record names the home it owns, so the harness never ends a pid that
@@ -78,8 +123,8 @@ function recordOwnsHome(record, hermesHome) {
     return true
   }
 
-  const left = path.resolve(recorded)
-  const right = path.resolve(hermesHome)
+  const left = canonicalPath(recorded)
+  const right = canonicalPath(hermesHome)
 
   return process.platform === 'win32' ? left.toLowerCase() === right.toLowerCase() : left === right
 }

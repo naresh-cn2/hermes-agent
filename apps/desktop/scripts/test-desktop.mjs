@@ -10,6 +10,7 @@ import PACKAGE_JSON from '../package.json' with { type: 'json' }
 import {
   gatewayOriginFromDescriptor,
   gatewayRunningState,
+  isTransientEntry,
   probeGatewayHealth,
   removeSandbox,
   sleep,
@@ -392,8 +393,9 @@ async function gatewayBackendReady(window, hermesHome, label) {
 }
 
 // Everything the first session created in the isolated home must survive the
-// quit + relaunch cycle. Transient scratch (*.tmp/.lock/.part) is excluded:
-// a healthy later session may clean up stale temp files — that is not loss.
+// quit + relaunch cycle. Transient scratch is excluded: a healthy later
+// session may clean up stale temp files, rotate the config backups, finish a
+// plugin preflight or drop its per-process plugin snapshot - that is not loss.
 function snapshotHome(root) {
   const out = []
   const walk = (dir, depth) => {
@@ -405,7 +407,7 @@ function snapshotHome(root) {
       return
     }
     for (const entry of entries) {
-      if (/\.(tmp|lock|part)$/.test(entry.name)) continue
+      if (isTransientEntry(entry.name)) continue
       const rel = path.relative(root, path.join(dir, entry.name))
       out.push(entry.isDirectory() ? `dir ${rel}` : `file ${rel}`)
       if (entry.isDirectory()) walk(path.join(dir, entry.name), depth + 1)
@@ -441,7 +443,6 @@ async function runLifecycle() {
           `gateway_state.json → ${ready.state}`
         )
         sessions.push({ label, appPid: proc.pid, ...ready, windowUrl: window.url() })
-        if (label === 'session-1') preservedBefore = snapshotHome(hermesHome)
       } finally {
         // app.close() is the app's own quit path (before-quit teardown, backend
         // shutdown included) — not a kill.
@@ -452,6 +453,12 @@ async function runLifecycle() {
           proc.once('exit', () => { clearTimeout(timer); resolve() })
         })
         console.log(`[${label}] exited cleanly (code ${proc.exitCode})`)
+      }
+      if (label === 'session-1') {
+        // The home as the first session LEFT it, not as it was mid-flight: an
+        // operation that was still running (a plugin install staging its
+        // directory) is scratch the next session is allowed to clean up.
+        preservedBefore = snapshotHome(hermesHome)
       }
     }
 
