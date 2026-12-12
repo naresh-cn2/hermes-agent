@@ -134,11 +134,7 @@ else
   got="$( (sha256sum "$archive" 2>/dev/null || shasum -a 256 "$archive") | cut -d' ' -f1 | tr -d '\\')"
   [ "$got" = "$sha" ] || { echo -e "${RED}✗${NC} sha256 mismatch for uv (got $got, pinned $sha)" >&2; exit 1; }
   mkdir -p "$tmp/tree"
-  case "$archive" in
-    *.zip) unzip -q "$archive" -d "$tmp/tree" ;;
-    # -o: never adopt the archive's recorded uid (1001) when run as root.
-    *) tar -o -xzf "$archive" -C "$tmp/tree" ;;
-  esac
+  bash "$SCRIPT_DIR/scripts/expand-archive.sh" "$archive" "$tmp/tree"
   # flatten a single wrapping dir (uv tarballs ship uv-<triple>/uv).
   # BSD find lacks GNU's -mindepth/-maxdepth flags, so enumerate children in
   # the shell; the two dot globs include hidden entries without matching . or ..
