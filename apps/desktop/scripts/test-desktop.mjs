@@ -7,6 +7,15 @@ import { listPackage } from '@electron/asar'
 
 import PACKAGE_JSON from '../package.json' with { type: 'json' }
 
+import {
+  gatewayOriginFromDescriptor,
+  gatewayRunningState,
+  probeGatewayHealth,
+  removeSandbox,
+  sleep,
+  stopSandboxGateway
+} from './lifecycle-harness.mjs'
+
 const MODE = process.argv[2] || 'help'
 const ARCH = process.arch === 'arm64' ? 'arm64' : 'x64'
 const DESKTOP_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -272,16 +281,16 @@ function launchFresh() {
   console.log(`  cwd: ${cwd}`)
 
 }
-// ── lifecycle: automated packaged-app start → serve-ready → relaunch → teardown ──
+// ── lifecycle: automated packaged-app start → gateway-ready → relaunch → teardown ──
 // Drives the REAL packaged binary through Playwright's Electron channel
 // (launch / firstWindow / app.close() — the app's own exact quit path, backend
 // teardown included), so the harness never kills a process itself. Isolation
 // and identity come from the flags main.ts already honors: sandboxed Electron
 // userData (own single-instance lock) + sandboxed HERMES_HOME + an explicit
-// backend root (main.ts backend-resolution rung 1). Readiness is the serve
-// protocol — a python backend child LISTENING on 127.0.0.1 answering
-// GET /api/health — never gateway.pid (that file is the messaging gateway's
-// record, a different surface) and never a mock.
+// backend root (main.ts backend-resolution rung 1). Readiness is the LIVE
+// gateway — the app's own connection descriptor names its api_origin, the
+// gateway's own gateway_state.json says it is running, and that origin
+// answers GET /api/health with 200. Never a log line and never a mock.
 const LIFECYCLE_BACKEND_ROOT = process.env.HERMES_DESKTOP_LIFECYCLE_BACKEND_ROOT
 const LIFECYCLE_TIMEOUT_MS = Number(process.env.HERMES_DESKTOP_LIFECYCLE_TIMEOUT_MS) || 150_000
 const LIFECYCLE_KEEP = process.env.HERMES_DESKTOP_LIFECYCLE_KEEP === '1'
@@ -317,38 +326,69 @@ function lifecycleEnv(sandbox) {
   return { env, userDataDir, hermesHome, cwd }
 }
 
-// Readiness, the app's own way: the Electron main logs
-// `HERMES_BACKEND_READY port=<N>` (backend-ready.ts's announcement contract)
-// into <HERMES_HOME>/logs/desktop.log once uvicorn has bound the serve socket.
-// Parse that, then confirm externally that the announced port answers
-// GET /api/health with 200 — the same anonymous health route the app probes.
-// No process enumeration, no kills.
-async function serveBackendReady(hermesHome, label, offset) {
-  const logPath = path.join(hermesHome, 'logs', 'desktop.log')
+// Readiness, the app's own way: the packaged app publishes the gateway it
+// brought up (its connection descriptor names the live gateway's
+// `gatewayEndpoint.api_origin`), the gateway's own record
+// (<HERMES_HOME>/gateway_state.json) says it is running, and the live health
+// endpoint answers GET /api/health with 200 — the anonymous route the app
+// itself probes.
+//
+// The old contract scanned desktop.log for `HERMES_BACKEND_READY port=<N>`.
+// That sentinel belonged to the old `hermes serve` backend; the local gateway
+// never printed it, so the check waited out its whole timeout on a healthy
+// app and failed the release build.
+async function gatewayBackendReady(window, hermesHome, label) {
   const deadline = Date.now() + LIFECYCLE_TIMEOUT_MS
-  const tried = new Map()
-  let announced = new Set()
+  let last = 'the app has not published a gateway connection yet'
+
   while (Date.now() < deadline) {
-    let text = ''
     try {
-      text = fs.readFileSync(logPath, 'utf8').slice(offset)
-    } catch { /* log not created yet */ }
-    for (const m of text.matchAll(/HERMES_(?:BACKEND|DASHBOARD)_READY port=(\d+)/g)) {
-      announced.add(Number(m[1]))
-    }
-    for (const port of announced) {
-      tried.set(port, 'pending')
-      try {
-        const res = await fetch(`http://127.0.0.1:${port}/api/health`, { signal: AbortSignal.timeout(5_000) })
-        if (res.status === 200) return { port }
-        tried.set(port, `/api/health ${res.status}`)
-      } catch (err) {
-        tried.set(port, err && err.name === 'TimeoutError' ? 'timeout' : 'conn-refused')
+      const descriptor = await window.evaluate(async timeoutMs => {
+        const api = globalThis.hermesDesktop
+        if (!api || typeof api.getConnection !== 'function') {
+          return null
+        }
+        // The connection joins the app's own boot, so it can take a while on a
+        // cold payload; the timeout keeps one slow attempt from stalling the
+        // whole probe.
+        const expired = new Promise(resolve => setTimeout(() => resolve(null), timeoutMs))
+        const connection = await Promise.race([api.getConnection(), expired])
+        const origin = connection?.gatewayEndpoint?.api_origin
+
+        // Only the origin crosses the bridge: the descriptor itself carries
+        // state the page cannot serialize back.
+        return typeof origin === 'string' ? { gatewayEndpoint: { api_origin: origin } } : null
+      }, 15_000)
+      const origin = gatewayOriginFromDescriptor(descriptor)
+
+      if (!origin) {
+        last = 'the app has not published a gateway connection yet'
+      } else {
+        const status = await probeGatewayHealth(origin)
+
+        if (status !== 200) {
+          last = `${origin}/api/health answered ${status}`
+        } else {
+          const state = gatewayRunningState(hermesHome)
+
+          if (!state) {
+            last = 'gateway_state.json is not readable yet'
+          } else if (!state.running) {
+            last = `gateway_state.json reports ${state.state ?? 'an unknown state'}`
+          } else {
+            return { origin, pid: state.pid, state: state.state }
+          }
+        }
       }
+    } catch (err) {
+      last = err && err.message ? err.message : String(err)
     }
-    await new Promise(resolve => setTimeout(resolve, 500))
+    await sleep(500)
   }
-  throw new Error(`[${label}] no announced serve backend answered /api/health within ${LIFECYCLE_TIMEOUT_MS}ms (announced ports: ${[...announced].join(', ') || 'none'}; probes: ${[...tried].map(([p, r]) => `${p}:${r}`).join(', ') || 'none'}; log: ${logPath})`)
+
+  throw new Error(
+    `[${label}] the packaged app's gateway did not become ready within ${LIFECYCLE_TIMEOUT_MS}ms (${last})`
+  )
 }
 
 // Everything the first session created in the isolated home must survive the
@@ -384,8 +424,6 @@ async function runLifecycle() {
 
   try {
     for (const label of ['session-1', 'session-2']) {
-      const log = path.join(hermesHome, 'logs', 'desktop.log')
-      const offset = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').length : 0
       const app = await _electron.launch({
         executablePath: APP.binary,
         env,
@@ -397,8 +435,11 @@ async function runLifecycle() {
       try {
         const window = await app.firstWindow({ timeout: LIFECYCLE_TIMEOUT_MS })
         console.log(`[${label}] first window: ${window.url()}`)
-        const ready = await serveBackendReady(hermesHome, label, offset)
-        console.log(`[${label}] READY: serve backend announced port ${ready.port}, /api/health → 200`)
+        const ready = await gatewayBackendReady(window, hermesHome, label)
+        console.log(
+          `[${label}] READY: gateway ${ready.origin} (pid ${ready.pid}), /api/health → 200, ` +
+          `gateway_state.json → ${ready.state}`
+        )
         sessions.push({ label, appPid: proc.pid, ...ready, windowUrl: window.url() })
         if (label === 'session-1') preservedBefore = snapshotHome(hermesHome)
       } finally {
@@ -426,8 +467,23 @@ async function runLifecycle() {
     console.log(JSON.stringify({ sandbox, userDataDir, hermesHome, backendRoot: env.HERMES_DESKTOP_HERMES_ROOT || null, sessions, preserved: { before: preservedBefore.length, after: preservedAfter.length, lost: 0 } }, null, 2))
   } finally {
     if (!LIFECYCLE_KEEP) {
-      fs.rmSync(sandbox, { recursive: true, force: true })
-      console.log(`  sandbox removed: ${sandbox}`)
+      // The messaging gateway outlives the app by design (it owns the bots),
+      // so the process the harness started is still holding files under the
+      // sandbox. End it first, then remove the tree — and never fail a
+      // healthy run because the removal did not succeed.
+      const stopped = await stopSandboxGateway(hermesHome)
+      if (stopped.length > 0) {
+        console.log(`  gateway processes stopped: ${stopped.join(', ')}`)
+      }
+      const removal = await removeSandbox(sandbox)
+      if (removal.removed) {
+        console.log(`  sandbox removed: ${sandbox}`)
+      } else {
+        console.warn(
+          `  sandbox could not be removed after ${removal.attempts} attempts ` +
+            `(${removal.error && removal.error.message}); it stays at ${sandbox}`
+        )
+      }
     } else {
       console.log(`  sandbox kept (HERMES_DESKTOP_LIFECYCLE_KEEP=1): ${sandbox}`)
     }
@@ -562,8 +618,9 @@ Fast rerun (skip rebuild if the packaged app already exists):
 
 Automated packaged lifecycle (no host side effects; isolated userData + HERMES_HOME):
   pnpm run test:desktop:lifecycle
-  # start packaged app → real serve backend ready (/api/health 200) → graceful
-  # quit → relaunch → preserved-home check → full teardown of our own processes.
+  # start packaged app → live gateway ready (gateway_state.json running and
+  # /api/health 200) → graceful quit → relaunch → preserved-home check →
+  # full teardown of our own processes.
   # Requires a backend root the packaged app may use (backend-resolution rung 1):
   #   HERMES_DESKTOP_LIFECYCLE_BACKEND_ROOT=<hermes checkout with .venv|venv>
   # Knobs: HERMES_DESKTOP_LIFECYCLE_TIMEOUT_MS and

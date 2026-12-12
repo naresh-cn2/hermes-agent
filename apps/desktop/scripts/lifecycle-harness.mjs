@@ -1,0 +1,248 @@
+/**
+ * The packaged-lifecycle harness's two contracts.
+ *
+ * READINESS — the packaged app must really have brought up an agent gateway.
+ * Two independent signals have to agree:
+ *
+ *   1. the gateway's OWN record, `<HERMES_HOME>/gateway_state.json`, says the
+ *      gateway is running (it names the pid that owns the home), and
+ *   2. the LIVE health endpoint answers `GET <api_origin>/api/health` with
+ *      200 — the anonymous route the app itself probes.
+ *
+ * The harness used to scan `desktop.log` for `HERMES_BACKEND_READY port=<N>`.
+ * That sentinel belonged to the old `hermes serve` backend; the local
+ * gateway never printed it, so the check waited out its whole timeout on a
+ * perfectly healthy app and then failed the release build.
+ *
+ * TEARDOWN — the sandbox must go, even on Windows, where a still-running
+ * child keeps a handle on files under it. The detached gateway survives the
+ * app by design (it owns the bots), so the harness kills the processes it
+ * started BEFORE removing the tree, retries the removal with a backoff, and
+ * never fails a healthy run because the removal did not succeed.
+ */
+
+import fs from 'node:fs'
+import path from 'node:path'
+import { spawnSync } from 'node:child_process'
+
+/** The gateway's own liveness record. */
+const GATEWAY_STATE_FILE = 'gateway_state.json'
+/** The pid files the gateway writes next to it; all of them name the same pid. */
+const GATEWAY_PID_FILES = [GATEWAY_STATE_FILE, 'gateway.pid', 'gateway.lock']
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms))
+}
+
+/** The gateway's runtime-status snapshot, or null when it is absent or unreadable. */
+export function readGatewayState(hermesHome) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(path.join(hermesHome, GATEWAY_STATE_FILE), 'utf8'))
+
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * What the gateway's own record says about itself: whether it is running and
+ * which pid owns the home. Null when the record is not there yet.
+ */
+export function gatewayRunningState(hermesHome) {
+  const state = readGatewayState(hermesHome)
+
+  if (!state) {
+    return null
+  }
+
+  return {
+    pid: Number.isInteger(state.pid) && state.pid > 0 ? state.pid : null,
+    running: state.gateway_state === 'running',
+    state: typeof state.gateway_state === 'string' ? state.gateway_state : null
+  }
+}
+
+/**
+ * True when a gateway record belongs to this home.
+ *
+ * The record names the home it owns, so the harness never ends a pid that
+ * belongs to somebody else's gateway. Windows spells the same path in two
+ * cases (the lock file lowercases it), so the comparison folds case there.
+ */
+function recordOwnsHome(record, hermesHome) {
+  const recorded = record?.hermes_home
+
+  if (typeof recorded !== 'string' || !recorded) {
+    // A record with no home cannot be attributed to another one.
+    return true
+  }
+
+  const left = path.resolve(recorded)
+  const right = path.resolve(hermesHome)
+
+  return process.platform === 'win32' ? left.toLowerCase() === right.toLowerCase() : left === right
+}
+
+/**
+ * The pids the gateway wrote down for this home. The harness starts the
+ * gateway, so it owns these processes and has to end them before it can
+ * remove the tree they hold open.
+ */
+export function gatewayProcessIds(hermesHome) {
+  const pids = new Set()
+
+  for (const name of GATEWAY_PID_FILES) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(path.join(hermesHome, name), 'utf8'))
+      if (Number.isInteger(parsed?.pid) && parsed.pid > 0 && recordOwnsHome(parsed, hermesHome)) {
+        pids.add(parsed.pid)
+      }
+    } catch {
+      // Absent, empty or half-written: nothing to kill for this file.
+    }
+  }
+
+  return [...pids]
+}
+
+/**
+ * The live health endpoint's answer. The gateway's `/api/health` is an
+ * anonymous public route, so this is a real external probe — not a mock and
+ * not a log line.
+ */
+export async function probeGatewayHealth(origin, options = {}) {
+  const fetchImpl = options.fetchImpl ?? globalThis.fetch
+  const timeoutMs = options.timeoutMs ?? 5_000
+  const response = await fetchImpl(`${origin}/api/health`, { signal: AbortSignal.timeout(timeoutMs) })
+
+  return response.status
+}
+
+/**
+ * The gateway's API origin, as the app's own connection descriptor names it.
+ * Only a LOCAL gateway carries one, so a remote connection never passes here.
+ */
+export function gatewayOriginFromDescriptor(descriptor) {
+  const origin = descriptor?.gatewayEndpoint?.api_origin
+
+  return typeof origin === 'string' && origin ? origin : null
+}
+
+/**
+ * End one process and everything it spawned. Windows needs taskkill (a plain
+ * kill leaves the children — the gateway's own python children — holding
+ * handles); POSIX gets SIGTERM first, so the gateway can release its own
+ * files, and SIGKILL if it does not go.
+ */
+export function killProcessTree(pid, options = {}) {
+  const platform = options.platform ?? process.platform
+  const run = options.spawnSync ?? spawnSync
+  const signal = options.kill ?? process.kill
+
+  if (platform === 'win32') {
+    return run('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' }).status === 0
+  }
+
+  try {
+    signal(pid, 'SIGTERM')
+
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** True while the pid is still alive. */
+export function processAlive(pid, options = {}) {
+  const platform = options.platform ?? process.platform
+
+  if (platform === 'win32') {
+    // tasklist is the only liveness probe Windows has without native code.
+    const result = (options.spawnSync ?? spawnSync)('tasklist', ['/FI', `PID eq ${pid}`, '/NH'], { encoding: 'utf8' })
+    const output = result.stdout?.toString() ?? ''
+
+    return result.status === 0 && !/No tasks are running/i.test(output)
+  }
+
+  try {
+    ;(options.kill ?? process.kill)(pid, 0)
+
+    return true
+  } catch (error) {
+    // EPERM means the process is there and belongs to somebody else.
+    return error?.code === 'EPERM'
+  }
+}
+
+/**
+ * Remove the sandbox, retrying with a backoff.
+ *
+ * A Windows file handle held by a process that is still shutting down makes
+ * the first removal fail with EPERM; the tree is removed once the handle is
+ * gone. The result reports what happened instead of throwing, because a
+ * leftover temp directory must never fail a healthy run.
+ */
+export async function removeSandbox(sandbox, options = {}) {
+  const rmSync = options.rmSync ?? fs.rmSync
+  const attempts = options.attempts ?? 8
+  const delayMs = options.delayMs ?? 500
+  let error = null
+
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      rmSync(sandbox, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 })
+
+      return { removed: true, attempts: attempt, error: null }
+    } catch (caught) {
+      error = caught
+      if (attempt < attempts) {
+        await sleep(delayMs)
+      }
+    }
+  }
+
+  return { removed: false, attempts, error }
+}
+
+/**
+ * End the processes the gateway wrote down for this home, then wait for them
+ * to be gone. A gateway that ignores SIGTERM is killed outright.
+ */
+export async function stopSandboxGateway(hermesHome, options = {}) {
+  const platform = options.platform ?? process.platform
+  const pids = options.pids ?? gatewayProcessIds(hermesHome)
+  const stopped = []
+
+  for (const pid of pids) {
+    killProcessTree(pid, { platform, kill: options.kill, spawnSync: options.spawnSync })
+    stopped.push(pid)
+  }
+
+  // Give them a moment to release their handles, then make sure.
+  const deadline = Date.now() + (options.timeoutMs ?? 5_000)
+  while (
+    Date.now() < deadline &&
+    pids.some(pid => processAlive(pid, { platform, kill: options.kill, spawnSync: options.spawnSync }))
+  ) {
+    await sleep(100)
+  }
+
+  for (const pid of pids) {
+    if (processAlive(pid, { platform, kill: options.kill, spawnSync: options.spawnSync })) {
+      if (platform === 'win32') {
+        killProcessTree(pid, { platform, spawnSync: options.spawnSync })
+      } else {
+        try {
+          ;(options.kill ?? process.kill)(pid, 'SIGKILL')
+        } catch {
+          // Already gone.
+        }
+      }
+    }
+  }
+
+  return stopped
+}
+
+export { sleep }
