@@ -493,6 +493,82 @@ def test_windows_bundles_ship_chromium_for_the_signing_pass(target):
     assert {"python", "uv"} <= set(bundled)
 
 
+def test_release_payload_omits_the_tools_it_names(monkeypatch):
+    """A release build names the tools it leaves out of the payload store.
+
+    GitHub caps every release asset at 2 GiB, and the GPU llama.cpp builds
+    alone weigh more than that. The named tools must leave the bundle; every
+    other tool (the pinned Python, the CPU llama.cpp build, Node) must stay.
+    """
+    monkeypatch.setenv("HERMES_PAYLOAD_SKIP_TOOLS", "llamacpp-cuda,llamacpp-hip;llamacpp-vulkan")
+    assert native.skipped_tools() == frozenset({"llamacpp-cuda", "llamacpp-hip", "llamacpp-vulkan"})
+    bundled = set(native._bundle_package_names("win32-x64"))
+    assert not bundled & {"llamacpp-cuda", "llamacpp-hip", "llamacpp-vulkan"}
+    assert {"python", "llamacpp-cpu", "node"} <= bundled
+
+
+def test_bundle_keeps_every_tool_without_a_skip_list(monkeypatch):
+    """Without the skip list the bundle is unchanged: the env var is opt-in."""
+    monkeypatch.delenv("HERMES_PAYLOAD_SKIP_TOOLS", raising=False)
+    bundled = set(native._bundle_package_names("win32-x64"))
+    assert "llamacpp-cuda" in bundled
+    assert "llamacpp-hip" in bundled
+
+
+@pytest.mark.parametrize("value,expected", [("1", True), ("true", True), ("yes", True), ("0", False), ("", False)])
+def test_skip_uv_cache_reads_the_release_flag(monkeypatch, value, expected):
+    """The offline cache is shipped unless the release build asks for it to be left out."""
+    monkeypatch.setenv("HERMES_PAYLOAD_SKIP_UV_CACHE", value)
+    assert native.skip_uv_cache() is expected
+
+
+def test_native_prepared_accepts_a_payload_without_the_offline_cache(tmp_path, monkeypatch):
+    """A payload that ships no offline cache is still a valid prepared payload.
+
+    The wheels in the cache are the offline rebuild source; a release payload
+    that leaves them out resolves dependencies from the network instead.
+    """
+    from scripts.build.inputs import AgentInputs, RESOURCE_ENV
+    from scripts.bundles import native_prepared
+
+    out = tmp_path / "win-payload"
+    for rel in ("hermes-agent/pyproject.toml", "tools/python/python.exe",
+                "venv/Lib/site-packages/marker.py", "pm-runtime/Lib/site-packages/marker.py",
+                "enabled-features.json"):
+        p = out / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text('[project]\nname = "hermes-agent"\nversion = "0.1.0"\n' if rel.endswith(".toml") else "ok\n",
+                     encoding="utf-8")
+    (out / "pm-runtime" / "pm-runtime.json").write_text(
+        json.dumps({"python": "../tools/python/python.exe", "sitePackages": "Lib/site-packages"}),
+        encoding="utf-8",
+    )
+    for name in RESOURCE_ENV:
+        d = out / "hermes-agent" / name
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "keep").write_text("ok\n", encoding="utf-8")
+
+    inputs = AgentInputs(
+        project=out / "hermes-agent" / "pyproject.toml",
+        code=out / "hermes-agent",
+        repo="hermes-agent",
+        placement="contained",
+        target="win32-x64",
+        python=out / "tools" / "python" / "python.exe",
+        site_packages=out / "venv" / "Lib" / "site-packages",
+        environment=out / "venv",
+        tools=out / "tools",
+        pm_runtime=out / "pm-runtime",
+        ref="HEAD",
+        resources={name: out / "hermes-agent" / name for name in RESOURCE_ENV},
+        features=out / "enabled-features.json",
+    )
+    monkeypatch.setattr(native_prepared, "current_target", lambda: "win32-x64")
+    prepared = native_prepared.publish_prepared(out, tmp_path, "a" * 40, inputs)
+    assert "uv-cache.hpkg" not in json.loads(prepared.read_text(encoding="utf-8"))["digests"]
+    assert native_prepared.load_prepared(prepared).target == "win32-x64"
+
+
 @pytest.mark.platforms("posix")
 def test_staged_cache_keeps_wheel_entries_as_links(tmp_path):
     """uv stores each cached wheel as a relative link into ``archive-v0/``. Following it

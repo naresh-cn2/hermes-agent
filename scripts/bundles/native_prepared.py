@@ -90,16 +90,24 @@ def _input_paths(inputs: AgentInputs, out: Path) -> list[Path]:
             or inputs.resources != {name: inputs.code / name for name in RESOURCE_ENV}
             or not inputs.site_packages.is_relative_to(inputs.environment)):
         raise ValueError("native prepared input layout changed")
+    # The offline uv cache is optional: a release payload may ship without it
+    # (the wheels it holds are the offline rebuild source, and a build that
+    # leaves them out resolves dependencies from the network). When it IS
+    # shipped, exactly one form may exist and the form is target-specific.
+    loose_cache = out / "uv-cache"
+    archive_cache = out / "uv-cache.hpkg"
     if inputs.target.startswith("win32-"):
-        uv_cache = out / "uv-cache.hpkg"
-        if not uv_cache.is_file() or (out / "uv-cache").exists():
+        uv_cache = archive_cache
+        if loose_cache.exists():
             raise ValueError("Windows native preparation requires uv-cache.hpkg without loose uv-cache/")
     else:
-        uv_cache = out / "uv-cache"
-        if not uv_cache.is_dir() or (out / "uv-cache.hpkg").exists():
+        uv_cache = loose_cache
+        if archive_cache.exists():
             raise ValueError("POSIX native preparation requires loose uv-cache/ without uv-cache.hpkg")
     paths = [inputs.code, inputs.tools, inputs.environment, inputs.pm_runtime,
-             inputs.python, inputs.features, uv_cache]
+             inputs.python, inputs.features]
+    if uv_cache.exists():
+        paths.append(uv_cache)
     for path in [inputs.project, inputs.site_packages, *inputs.resources.values(), *paths]:
         _owned(path, out)
     return paths

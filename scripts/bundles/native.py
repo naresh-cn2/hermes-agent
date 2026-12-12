@@ -33,15 +33,41 @@ _SIGNED_ON_WINDOWS = frozenset({"chromium"})
 UV_CACHE_ARCHIVE_NAME = "uv-cache.hpkg"
 _DETERMINISTIC_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 
+# OPEN-VERSE publishes its desktop installers as GitHub release assets, and
+# GitHub caps every asset at 2 GiB. The full tool store plus the offline uv
+# cache weigh ~6.3 GB, so a release build names the tools it leaves out and
+# skips the cache. Everything the app boots with stays: the pinned Python, the
+# full venv, Node, PortableGit, ffmpeg, Chromium, cua-driver and the CPU
+# llama.cpp build. The GPU llama.cpp builds (~2.3 GB) are the ones that go;
+# the offline cache (~1.1 GB) goes with them, so a runtime dependency solve
+# uses the network instead of the shipped wheels.
+_SKIP_TOOLS_ENV = "HERMES_PAYLOAD_SKIP_TOOLS"
+_SKIP_UV_CACHE_ENV = "HERMES_PAYLOAD_SKIP_UV_CACHE"
+_TRUTHY = frozenset({"1", "true", "yes", "on"})
+
+
+def skipped_tools() -> frozenset[str]:
+    """The tool names a release build leaves out of the payload store."""
+    raw = os.environ.get(_SKIP_TOOLS_ENV, "")
+    names = {name.strip() for name in raw.replace(";", ",").split(",") if name.strip()}
+    return frozenset(names)
+
+
+def skip_uv_cache() -> bool:
+    """True when the payload ships without the offline dependency cache."""
+    return os.environ.get(_SKIP_UV_CACHE_ENV, "").strip().lower() in _TRUTHY
+
 
 def _bundle_package_names(target: str | None = None) -> list[str]:
     target = current_target() if target is None else target
     left_out = _FIRST_USE_TOOLS - _SIGNED_ON_WINDOWS if target.startswith("win32-") else _FIRST_USE_TOOLS
+    skipped = skipped_tools()
     names = [
         n
         for n in _lockfile().names()
         # Developer tools (just) are never part of a user install.
         if (not get_package(n).internal or n == "uv") and n not in DEVELOPER_TOOLS and n not in left_out
+        and n not in skipped
     ]
     if "python" not in names:
         names.append("python")
@@ -561,22 +587,27 @@ def _prepare_native(*, out: Path, ref: str, source: Path, cache: Path,
     payload_cache = out / "uv-cache"
     if payload_cache.exists():
         remove_tree(payload_cache, ignore_errors=True)
-    src_cache = cache
-    if src_cache.is_dir():
-        print(f"  uv-cache: copying {src_cache} → payload...", flush=True)
-        stage_uv_cache(src_cache, payload_cache)
-        pruned = prune_uv_cache_to_lock(payload_cache, repo_dir)
-        print(f"✓ uv-cache (lock-scoped: pruned {pruned} stale entries; offline rebuilds resolve from shipped wheels)", flush=True)
+    ship_cache = not skip_uv_cache()
+    if ship_cache:
+        src_cache = cache
+        if src_cache.is_dir():
+            print(f"  uv-cache: copying {src_cache} → payload...", flush=True)
+            stage_uv_cache(src_cache, payload_cache)
+            pruned = prune_uv_cache_to_lock(payload_cache, repo_dir)
+            print(f"✓ uv-cache (lock-scoped: pruned {pruned} stale entries; offline rebuilds resolve from shipped wheels)", flush=True)
+        else:
+            raise InstallError("uv-cache", "runtime dependency cache is missing")
     else:
-        raise InstallError("uv-cache", "runtime dependency cache is missing")
+        print("✓ uv-cache: omitted (release size budget); a runtime dependency solve uses the network", flush=True)
     if current_target().startswith("win32-"):
         from scripts.bundles.msix_names import drop_msix_reserved_names
         for tree in drop_msix_reserved_names(out):
             print(f"✓ msix: dropped {tree.as_posix()} (holds a package-reserved name, never read at runtime)")
-        archive_path = out / UV_CACHE_ARCHIVE_NAME
-        packed = pack_uv_cache_archive(payload_cache, archive_path)
-        remove_tree(long_root(payload_cache))
-        print(f"✓ uv-cache: packed {packed} entries into {UV_CACHE_ARCHIVE_NAME} (ZIP_STORED)", flush=True)
+        if ship_cache:
+            archive_path = out / UV_CACHE_ARCHIVE_NAME
+            packed = pack_uv_cache_archive(payload_cache, archive_path)
+            remove_tree(long_root(payload_cache))
+            print(f"✓ uv-cache: packed {packed} entries into {UV_CACHE_ARCHIVE_NAME} (ZIP_STORED)", flush=True)
         git_fact = facts.get("git")
         if git_fact and git_fact.get("entry"):
             # record_tools() below hashes the trimmed tree into facts.json.
@@ -599,7 +630,7 @@ def _prepare_native(*, out: Path, ref: str, source: Path, cache: Path,
     (site / "hermes-agent.pth").write_text(
         Path(os.path.relpath(repo_dir, site)).as_posix() + "\n", encoding="utf-8")
     # An MSIX holds no links, and uv's Windows cache uses pointer files instead.
-    if not current_target().startswith("win32-"):
+    if not current_target().startswith("win32-") and ship_cache:
         linked = link_cache_to_venv(payload_cache, site)
         print(f"✓ uv-cache: {linked} files the venv holds byte for byte ship once, as links into it")
     from scripts.bundles.payload import relativize_links
