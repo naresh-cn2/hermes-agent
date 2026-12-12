@@ -60,6 +60,70 @@ export function isTransientEntry(name) {
   return TRANSIENT_ENTRY_PATTERNS.some(pattern => pattern.test(name))
 }
 
+/**
+ * The tree the daemon owns outright.
+ *
+ * The detached gateway installs, upgrades and removes plugins on its own
+ * schedule, so a plugin appearing or disappearing between two snapshots says
+ * nothing about the app's quit - it says the daemon was working. Everything
+ * else in the home is state the app must not lose.
+ */
+const DAEMON_OWNED_TREES = new Set(['plugins'])
+
+/**
+ * The home's own tree, as names only (depth 2), without the scratch.
+ *
+ * Names, not contents: the check is about what the home HOLDS, and a file
+ * the daemon rewrites in place (a heartbeat) has not changed the home.
+ */
+export function snapshotHome(root) {
+  const out = []
+  const walk = (dir, depth) => {
+    if (depth > 2) return
+    let entries
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true })
+    } catch {
+      return
+    }
+    for (const entry of entries) {
+      if (isTransientEntry(entry.name)) continue
+      if (depth === 0 && DAEMON_OWNED_TREES.has(entry.name)) continue
+      const rel = path.relative(root, path.join(dir, entry.name))
+      out.push(entry.isDirectory() ? `dir ${rel}` : `file ${rel}`)
+      if (entry.isDirectory()) walk(path.join(dir, entry.name), depth + 1)
+    }
+  }
+  walk(root, 0)
+  return out
+}
+
+/**
+ * The home's tree once nothing is writing to it.
+ *
+ * The detached gateway keeps working across the relaunch (it owns the bots),
+ * so a snapshot taken while it is still installing a plugin catches scratch
+ * the next session is allowed to clean up - and the comparison would call it
+ * lost. Wait for the home to stop changing before comparing it.
+ */
+export async function settledHomeSnapshot(root, options = {}) {
+  const settleMs = options.settleMs ?? 1_000
+  const timeoutMs = options.timeoutMs ?? 30_000
+  const deadline = Date.now() + timeoutMs
+  let previous = snapshotHome(root)
+
+  while (Date.now() < deadline) {
+    await sleep(settleMs)
+    const current = snapshotHome(root)
+    if (current.length === previous.length && current.every((entry, index) => entry === previous[index])) {
+      return current
+    }
+    previous = current
+  }
+
+  return previous
+}
+
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms))
 }

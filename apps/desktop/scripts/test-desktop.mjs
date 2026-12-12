@@ -10,9 +10,9 @@ import PACKAGE_JSON from '../package.json' with { type: 'json' }
 import {
   gatewayOriginFromDescriptor,
   gatewayRunningState,
-  isTransientEntry,
   probeGatewayHealth,
   removeSandbox,
+  settledHomeSnapshot,
   sleep,
   stopSandboxGateway
 } from './lifecycle-harness.mjs'
@@ -396,27 +396,8 @@ async function gatewayBackendReady(window, hermesHome, label) {
 // quit + relaunch cycle. Transient scratch is excluded: a healthy later
 // session may clean up stale temp files, rotate the config backups, finish a
 // plugin preflight or drop its per-process plugin snapshot - that is not loss.
-function snapshotHome(root) {
-  const out = []
-  const walk = (dir, depth) => {
-    if (depth > 2) return
-    let entries
-    try {
-      entries = fs.readdirSync(dir, { withFileTypes: true })
-    } catch {
-      return
-    }
-    for (const entry of entries) {
-      if (isTransientEntry(entry.name)) continue
-      const rel = path.relative(root, path.join(dir, entry.name))
-      out.push(entry.isDirectory() ? `dir ${rel}` : `file ${rel}`)
-      if (entry.isDirectory()) walk(path.join(dir, entry.name), depth + 1)
-    }
-  }
-  walk(root, 0)
-  return out
-}
-
+// Both sides are read once the home has stopped changing, so a daemon that
+// is still working is not mistaken for lost state.
 async function runLifecycle() {
   const { _electron } = await import('@playwright/test')
   const sandbox = fs.mkdtempSync(`${FRESH_SANDBOX_ROOT}-lifecycle-`)
@@ -455,14 +436,14 @@ async function runLifecycle() {
         console.log(`[${label}] exited cleanly (code ${proc.exitCode})`)
       }
       if (label === 'session-1') {
-        // The home as the first session LEFT it, not as it was mid-flight: an
-        // operation that was still running (a plugin install staging its
-        // directory) is scratch the next session is allowed to clean up.
-        preservedBefore = snapshotHome(hermesHome)
+        // The home as the first session LEFT it, once nothing is writing to
+        // it: an operation that was still running (a plugin install staging
+        // its directory) is scratch the next session is allowed to clean up.
+        preservedBefore = await settledHomeSnapshot(hermesHome)
       }
     }
 
-    const preservedAfter = snapshotHome(hermesHome)
+    const preservedAfter = await settledHomeSnapshot(hermesHome)
     const lost = preservedBefore.filter(entry => !preservedAfter.includes(entry))
     console.log('\nLifecycle summary:')
     console.log(`  sessions: ${sessions.length}`)

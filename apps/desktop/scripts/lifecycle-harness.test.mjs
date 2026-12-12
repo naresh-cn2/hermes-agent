@@ -12,6 +12,8 @@ import {
   probeGatewayHealth,
   readGatewayState,
   removeSandbox,
+  settledHomeSnapshot,
+  snapshotHome,
   stopSandboxGateway
 } from './lifecycle-harness.mjs'
 
@@ -163,6 +165,66 @@ it('takes the gateway origin from the app\'s own connection descriptor', () => {
   expect(gatewayOriginFromDescriptor({ baseUrl: 'https://remote.example' })).toBeNull()
   expect(gatewayOriginFromDescriptor({ gatewayEndpoint: { api_origin: 'http://127.0.0.1:8642' } }))
     .toBe('http://127.0.0.1:8642')
+})
+
+it('lists the home without the scratch', () => {
+  const home = tempHome()
+  try {
+    fs.mkdirSync(path.join(home, 'profiles'))
+    fs.writeFileSync(path.join(home, 'config.yaml'), 'x')
+    fs.writeFileSync(path.join(home, 'gateway_state.json'), '{}')
+    fs.writeFileSync(path.join(home, 'config.yaml.good.20261212-114625'), 'x')
+    fs.mkdirSync(path.join(home, '.install-abc'))
+
+    const entries = snapshotHome(home)
+
+    expect(entries).toContain('file config.yaml')
+    expect(entries).toContain('file gateway_state.json')
+    expect(entries).toContain('dir profiles')
+    expect(entries.some(entry => entry.includes('good.20261212'))).toBe(false)
+    expect(entries.some(entry => entry.includes('.install-abc'))).toBe(false)
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true })
+  }
+})
+
+it('leaves the daemon-owned plugin tree out of the comparison', () => {
+  const home = tempHome()
+  try {
+    // The gateway installs, upgrades and removes plugins on its own schedule.
+    // A plugin appearing or disappearing between two snapshots is the daemon
+    // working, not the app losing state.
+    fs.mkdirSync(path.join(home, 'plugins', 'qqbot'), { recursive: true })
+    fs.writeFileSync(path.join(home, 'plugins', 'qqbot', 'plugin.yaml'), 'x')
+    fs.writeFileSync(path.join(home, 'sessions.db'), 'x')
+
+    const entries = snapshotHome(home)
+
+    expect(entries).toContain('file sessions.db')
+    expect(entries.some(entry => entry.includes('qqbot'))).toBe(false)
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true })
+  }
+})
+
+it('waits for the home to stop changing before reading it', async () => {
+  const home = tempHome()
+  try {
+    fs.writeFileSync(path.join(home, 'config.yaml'), 'x')
+
+    // A daemon that is still working: the scratch it leaves behind must not
+    // be read as state, and the snapshot must not be taken mid-write.
+    const scratch = path.join(home, 'config.yaml.good.20261212-114625')
+    fs.writeFileSync(scratch, 'x')
+    setTimeout(() => fs.rmSync(scratch, { force: true }), 10)
+
+    const entries = await settledHomeSnapshot(home, { settleMs: 25, timeoutMs: 5_000 })
+
+    expect(entries).toContain('file config.yaml')
+    expect(entries.some(entry => entry.includes('good.20261212'))).toBe(false)
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true })
+  }
 })
 
 it('probes the live health endpoint', async () => {
