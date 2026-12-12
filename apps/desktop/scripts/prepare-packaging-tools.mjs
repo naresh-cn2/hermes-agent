@@ -68,6 +68,36 @@ export function markIconsToolsetCommonJS(out) {
 }
 
 /**
+ * The unified NSIS bundle ships a batch entrypoint (makensis.cmd) that forwards
+ * the command line through cmd.exe. cmd.exe re-quotes what it hands to the
+ * child, so a quoted argument that contains spaces arrives with its quotes
+ * doubled - and NSIS's command-line parser reads the doubled quote as an
+ * escaped quote and never finds the end of the string ("unterminated string
+ * parsing line at <command line>"). The version-key commands carry the app
+ * description, so every installer with a multi-word description fails.
+ *
+ * The bundle already holds the classic layout under windows/ (Bin/, Include/,
+ * Plugins/, Contrib/, Stubs/), so the installer is built by calling
+ * makensis.exe directly, with NSISDIR pointing at that directory. electron-builder
+ * picks the direct binary whenever the bundle root has no batch entrypoint.
+ *
+ * @param {string} nsisRoot the prepared NSIS bundle root
+ * @returns {boolean} whether the bundle was flattened
+ */
+export function flattenNsisBundle(nsisRoot) {
+  const windows = path.join(nsisRoot, 'windows')
+  if (!fs.existsSync(path.join(windows, 'Bin', 'makensis.exe'))) return false
+  for (const entry of fs.readdirSync(windows)) {
+    fs.cpSync(path.join(windows, entry), path.join(nsisRoot, entry), { recursive: true, verbatimSymlinks: true })
+  }
+  fs.rmSync(windows, { recursive: true, force: true })
+  for (const entry of ['makensis.cmd', 'makensis.ps1', 'makensis', 'mac', 'linux']) {
+    fs.rmSync(path.join(nsisRoot, entry), { recursive: true, force: true })
+  }
+  return true
+}
+
+/**
  * The deepest directory that contains every one of the given paths.
  * @param {string[]} paths
  * @returns {string}
@@ -184,7 +214,9 @@ async function acquirePackagingTools({ source, out, cache, target, formats, buil
     const plugins = await nsis.getNsisPluginsPath(config.toolsets?.nsis, resourcesDir)
     const elevate = await nsis.getNsisElevatePath(config.toolsets?.nsis, resourcesDir)
     const bundleRoot = commonAncestor([makeNsis.path, plugins, elevate])
-    toolsets.nsis = copyTool(bundleRoot, path.join(out, 'nsis'))
+    const nsisRoot = copyTool(bundleRoot, path.join(out, 'nsis'))
+    flattenNsisBundle(nsisRoot)
+    toolsets.nsis = nsisRoot
   }
   if (formats.some(format => format === 'deb' || format === 'rpm')) {
     const fpm = await load('toolsets/fpm.js')
